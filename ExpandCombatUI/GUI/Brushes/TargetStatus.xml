@@ -21,7 +21,7 @@
 			<Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="12" />
 		</Styles>
 	</Brush>
-	
+
 	<Brush Name="TargetHealthBarBrush">
     <Layers>
       <BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#404040FF" />

@@ -11,7 +11,7 @@
 
 		<string id="excmb_IsDisplayTargetArmor_Name" text="显示目标单位护甲状态"/>
 		<string id="excmb_IsDisplayTargetArmor_Desc" text="开/关显示目标单位护甲状态."/>
-		
+
 		<string id="excmb_IsAllyHealthBars_Name" text="显示玩家部队血条"/>
 		<string id="excmb_IsAllyHealthBars_Desc" text="开/关显示玩家部队血条,切换后下次生效!"/>
 
@@ -21,7 +21,7 @@
 		<string id="excmb_IsHeroHealthBars_Name" text="显示英雄血条"/>
 		<string id="excmb_IsHeroHealthBars_Desc" text="开/关显示英雄血条,切换后下次生效!"/>
 
-		
+
 		<string id="excmb_HealthBarsDistance_Name" text="血条可见距离"/>
 		<string id="excmb_HealthBarsDistance_Desc" text="设置可见血条的范围距离"/>
 
@@ -39,14 +39,14 @@
 
 		<string id="excmb_IsDisplayBattleInfo_Name" text="显示顶部战斗信息"/>
 		<string id="excmb_IsDisplayBattleInfo_Desc" text="开/关显示顶部战斗信息!"/>
-		
+
 
 		<string id="excmb_Default" text="默认"/>
 		<string id="excmb_UnitInfo" text="队伍状态信息"/>
 		<string id="excmb_TargetEnemyStatus" text="击中目标状态"/>
-		
-		
+
+
 		<string id="AllArmor" text="总防"/>
-		
+
 	</strings>
 </base>
