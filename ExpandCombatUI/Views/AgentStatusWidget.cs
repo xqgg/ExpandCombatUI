@@ -63,6 +63,23 @@ internal class AgentStatusWidget : ListPanel
     private float _lastNameWidth = -1f;
 
     /// <summary>
+    /// 血量数字目标字高相对血条高度的比例（字高 ≈ 血条高度的 2/3）。
+    /// </summary>
+    private const float HealthFontHeightRatio = 2f / 3f;
+
+    /// <summary>
+    /// 英雄名字目标字高相对血条高度的比例；小兵名字略小。
+    /// </summary>
+    private const float HeroNameFontHeightRatio = 1f;
+    private const float TroopNameFontHeightRatio = 0.7f;
+
+    /// <summary>
+    /// 字号为整数，缓存上次写入值避免每帧触发文字重排。
+    /// </summary>
+    private int _lastHealthFontSize = -1;
+    private int _lastNameFontSize = -1;
+
+    /// <summary>
     /// 由 XML 模板传入的血条 VM；赋值时同步取出它对应的战斗单位。
     /// </summary>
     public AgentStatusVM AgentVM
@@ -100,9 +117,7 @@ internal class AgentStatusWidget : ListPanel
         _healthBar = (FillBar)FindChild("AgentHealthBar", true);
         _healthText = (TextWidget)FindChild("AgentHealthText", true);
         _mountBar = (FillBar)FindChild("AgentMountHealthBar", false);
-        // 英雄名字字号 14，小兵 9
-        int fontSize = (_agent.IsHero ? 14 : 9);
-        _nameText.Brush.FontSize = fontSize;
+        // 名字字号改由 OnLateUpdate 按距离实时计算，实现与血条一致的近大远小
         uint healthColorValue = 0u;
         if (_agent.Team.IsPlayerAlly)
         {
@@ -175,6 +190,26 @@ internal class AgentStatusWidget : ListPanel
                 _lastBarHeight = barHeight;
                 _healthBar.ScaledSuggestedWidth = barWidth;
                 _healthBar.ScaledSuggestedHeight = barHeight;
+            }
+            // 字号跟随血条高度按距离缩放，实现与 3D 徽章一致的"世界尺寸固定、近大远小"：
+            // Brush.FontSize 渲染时会乘全局 CustomScale，故这里先除掉，得到目标屏幕字高
+            float uiScale = Context.CustomScale;
+            if (uiScale > 0f)
+            {
+                // 血量数字：字高 ≈ 血条高度的 2/3
+                int healthFontSize = Math.Max(1, Math.Min(50, (int)(barHeight * HealthFontHeightRatio / uiScale)));
+                if (healthFontSize != _lastHealthFontSize)
+                {
+                    _lastHealthFontSize = healthFontSize;
+                    _healthText.Brush.FontSize = healthFontSize;
+                }
+                // 名字：英雄/小兵按各自比例，字高同样随距离缩放
+                int nameFontSize = Math.Max(1, Math.Min(50, (int)(barHeight * (_agent.IsHero ? HeroNameFontHeightRatio : TroopNameFontHeightRatio) / uiScale)));
+                if (nameFontSize != _lastNameFontSize)
+                {
+                    _lastNameFontSize = nameFontSize;
+                    _nameText.Brush.FontSize = nameFontSize;
+                }
             }
             // 30 米外只留血条，隐藏名字/盾条/马条
             if (AgentVM.Distance > 30f)

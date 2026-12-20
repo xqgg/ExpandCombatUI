@@ -121,18 +121,24 @@ public class UnitStatusVM : ViewModel
                 agentStatusVM.IsHidden = true;
                 continue;
             }
-            // 渐隐距离与本体阵营徽章（MissionAgentLabelView.SetBannerHighlightVisibility）一致：
-            // 取脚底 + 2m 到相机的距离，不用屏幕锚点，否则头部高度差会让渐隐时机与徽章不同步
-            Vec3 labelPosition = agent.Position;
-            labelPosition.z += 2f;
-            float labelDistance = labelPosition.Distance(_camera.Position);
-            // 1.5 米内完全透明并隐藏，1.5~8 米线性渐显（原版为严格小于）
-            if (labelDistance < NearFadeHideDistance)
+            // 渐隐只作用于友军，与本体阵营徽章一致（FriendlyTroopsBannerOpacity）：
+            // 敌人血条是近身接敌时的核心信息，必须始终清晰，不做距离渐隐
+            agentStatusVM.Alpha = 1f;
+            if (agent.Team.IsPlayerAlly)
             {
-                agentStatusVM.IsHidden = true;
-                continue;
+                // 渐隐距离与本体阵营徽章（MissionAgentLabelView.SetBannerHighlightVisibility）一致：
+                // 取脚底 + 2m 到相机的距离，不用屏幕锚点，否则头部高度差会让渐隐时机与徽章不同步
+                Vec3 labelPosition = agent.Position;
+                labelPosition.z += 2f;
+                float labelDistance = labelPosition.Distance(_camera.Position);
+                // 1.5 米内完全透明并隐藏，1.5~8 米线性渐显（原版为严格小于）
+                if (labelDistance < NearFadeHideDistance)
+                {
+                    agentStatusVM.IsHidden = true;
+                    continue;
+                }
+                agentStatusVM.Alpha = Math.Min(1f, (labelDistance - NearFadeHideDistance) / (NearFadeFullDistance - NearFadeHideDistance));
             }
-            agentStatusVM.Alpha = Math.Min(1f, (labelDistance - NearFadeHideDistance) / (NearFadeFullDistance - NearFadeHideDistance));
             float screenXPosition = 0f;
             float screenYPosition = 0f;
             float depth = 0f;
