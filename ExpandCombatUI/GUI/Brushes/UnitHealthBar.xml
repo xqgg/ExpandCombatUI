@@ -15,6 +15,14 @@
             <Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="9" />
         </Styles>
     </Brush>
+    <!--玩家状态面板的三行数字：米色字+黑色轮廓描边，压在血条右端高光上仍能看清-->
+    <Brush Name="PlayerStatusText" Font="Galahad" >
+        <Layers>
+        </Layers>
+        <Styles>
+            <Style Name="Default" FontColor="#FAF4DEFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.5" TextGlowColor="#000000FF" TextGlowRadius="2" FontSize="14" />
+        </Styles>
+    </Brush>
     <!--单位 健康值颜色-->
     <Brush Name="AgentHealthBarBrush">
         <Layers>

@@ -2,9 +2,9 @@
     <Window>
         <Widget WidthSizePolicy = "StretchToParent" HeightSizePolicy = "StretchToParent">
             <Children>
-                <TextWidget IsVisible="@ShowPanel" SuggestedWidth="150" VerticalAlignment="Bottom" MarginRight="25" HorizontalAlignment="Right" Brush="Conversation.Relation.Text" Text="@PlayerShieldHealth" MarginBottom="140"/>
-                <TextWidget IsVisible="@ShowPanel" SuggestedWidth="150" VerticalAlignment="Bottom" MarginRight="25" HorizontalAlignment="Right" Brush="Conversation.Relation.Text" Text="@PlayerHealthText" MarginBottom="116"/>
-                <TextWidget IsVisible="@ShowPanel" SuggestedWidth="150" VerticalAlignment="Bottom" MarginRight="25" HorizontalAlignment="Right" Brush="Conversation.Relation.Text" Text="@PlayerMountHealth" MarginBottom="94"/>
+                <TextWidget IsVisible="@ShowPanel" SuggestedWidth="150" VerticalAlignment="Bottom" MarginRight="80" HorizontalAlignment="Right" Brush="PlayerStatusText" Text="@PlayerShieldHealth" MarginBottom="140"/>
+                <TextWidget IsVisible="@ShowPanel" SuggestedWidth="150" VerticalAlignment="Bottom" MarginRight="80" HorizontalAlignment="Right" Brush="PlayerStatusText" Text="@PlayerHealthText" MarginBottom="118"/>
+                <TextWidget IsVisible="@ShowPanel" SuggestedWidth="150" VerticalAlignment="Bottom" MarginRight="80" HorizontalAlignment="Right" Brush="PlayerStatusText" Text="@PlayerMountHealth" MarginBottom="96"/>
             </Children>
         </Widget>
     </Window>
