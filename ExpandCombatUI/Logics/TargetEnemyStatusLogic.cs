@@ -15,6 +15,36 @@ namespace ExpandCombatUI;
 public class TargetEnemyStatusLogic : MissionLogic
 {
     /// <summary>
+    /// 语言键：总护甲（英文默认文本 Total Armor）。
+    /// </summary>
+    private const string ArmorTotalKey = "{=excmb_Armor_Total}Total Armor";
+
+    /// <summary>
+    /// 语言键：头部护甲（英文默认文本 Head Armor）。
+    /// </summary>
+    private const string ArmorHeadKey = "{=excmb_Armor_Head}Head Armor";
+
+    /// <summary>
+    /// 语言键：身体护甲（英文默认文本 Body Armor）。
+    /// </summary>
+    private const string ArmorBodyKey = "{=excmb_Armor_Body}Body Armor";
+
+    /// <summary>
+    /// 语言键：手臂护甲（英文默认文本 Arm Armor）。
+    /// </summary>
+    private const string ArmorArmKey = "{=excmb_Armor_Arm}Arm Armor";
+
+    /// <summary>
+    /// 语言键：腿部护甲（英文默认文本 Leg Armor）。
+    /// </summary>
+    private const string ArmorLegKey = "{=excmb_Armor_Leg}Leg Armor";
+
+    /// <summary>
+    /// 语言键：坐骑护甲（英文默认文本 Horse Armor）。
+    /// </summary>
+    private const string ArmorHorseKey = "{=excmb_Armor_Horse}Horse Armor";
+
+    /// <summary>
     /// 目标状态面板的 VM。
     /// </summary>
     private TargetEnemyStatusVM _viewModel;
@@ -168,7 +198,9 @@ public class TargetEnemyStatusLogic : MissionLogic
                 int legArmor = (int)equipment.GetLegArmorSum();
                 int horseArmor = (int)equipment.GetHorseArmorSum();
                 int totalArmor = (int)equipment.GetHeadArmorSum() + (int)equipment.GetHumanBodyArmorSum() + (int)equipment.GetArmArmorSum() + (int)equipment.GetLegArmorSum();
-                _viewModel.TargetArmorText = string.Format("{0}:{1} {2}:{3} {4}:{5}\n{6}:{7} {8}:{9} {10}:{11}", (object)new TextObject("{=AllArmor}All", null), totalArmor, (object)new TextObject("{=O3dhjtOS}", null), headArmor, (object)new TextObject("{=HkfY3Ds5}", null), bodyArmor, (object)new TextObject("{=kx7q8ybD}", null), armArmor, (object)new TextObject("{=eIws123Z}", null), legArmor, (object)new TextObject("{=kftE5nvv}", null), horseArmor);
+                _viewModel.TargetArmorText =
+                    $"{new TextObject(ArmorTotalKey, null)}:{totalArmor} {new TextObject(ArmorHeadKey, null)}:{headArmor} {new TextObject(ArmorBodyKey, null)}:{bodyArmor}\n" +
+                    $"{new TextObject(ArmorArmKey, null)}:{armArmor} {new TextObject(ArmorLegKey, null)}:{legArmor} {new TextObject(ArmorHorseKey, null)}:{horseArmor}";
             }
             // 普通兵名字前加 T+兵种等级
             string tierPrefix = (target.IsHero ? string.Empty : ("T" + target.Character.GetBattleTier() + " "));

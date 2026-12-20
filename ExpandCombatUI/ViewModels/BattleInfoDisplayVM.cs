@@ -10,26 +10,57 @@ namespace ExpandCombatUI;
 public class BattleInfoDisplayVM : ViewModel
 {
     /// <summary>
-    /// 兵力文本的存储字段。
+    /// 攻击方兵力文本的存储字段。
     /// </summary>
-    private string _showValue = "";
+    private string _attackerValue = "";
 
     /// <summary>
-    /// 显示的兵力文本，绑定 XML 的 @ShowValue；值变化时才通知界面。
+    /// 防守方兵力文本的存储字段。
+    /// </summary>
+    private string _defenderValue = "";
+
+    /// <summary>
+    /// 中间分隔文本“VS”，固定在屏幕正中央。
     /// </summary>
     [DataSourceProperty]
-    public string ShowValue
+    public string CenterValue => "VS";
+
+    /// <summary>
+    /// 攻击方兵力文本，绑定 XML 左侧文本；值变化时才通知界面。
+    /// </summary>
+    [DataSourceProperty]
+    public string AttackerValue
     {
         get
         {
-            return _showValue;
+            return _attackerValue;
         }
         set
         {
-            if (_showValue != value)
+            if (_attackerValue != value)
             {
-                _showValue = value;
-                OnPropertyChangedWithValue<string>(value, "ShowValue");
+                _attackerValue = value;
+                OnPropertyChangedWithValue<string>(value, "AttackerValue");
+            }
+        }
+    }
+
+    /// <summary>
+    /// 防守方兵力文本，绑定 XML 右侧文本；值变化时才通知界面。
+    /// </summary>
+    [DataSourceProperty]
+    public string DefenderValue
+    {
+        get
+        {
+            return _defenderValue;
+        }
+        set
+        {
+            if (_defenderValue != value)
+            {
+                _defenderValue = value;
+                OnPropertyChangedWithValue<string>(value, "DefenderValue");
             }
         }
     }

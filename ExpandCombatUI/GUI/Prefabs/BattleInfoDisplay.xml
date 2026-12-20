@@ -2,7 +2,14 @@
     <Window>
         <Widget WidthSizePolicy="StretchToParent">
             <Children>
-                <TextWidget HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="2000" MarginTop="0" PositionXOffset="0" PositionYOffset="20" ClipContents="false" Brush="BattleInfoText" Text="@ShowValue" />
+                <!-- 以屏幕中线为对称轴：左侧攻击方靠中线右对齐，右侧防守方靠中线左对齐，中间 VS 固定居中 -->
+                <Widget HorizontalAlignment="Center" VerticalAlignment="Top" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="1500" MarginTop="0" PositionYOffset="20">
+                    <Children>
+                        <TextWidget HorizontalAlignment="Left" VerticalAlignment="Top" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="700" ClipContents="false" Brush="BattleInfoText" Brush.TextHorizontalAlignment="Right" Text="@AttackerValue" />
+                        <TextWidget HorizontalAlignment="Center" VerticalAlignment="Top" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="100" ClipContents="false" Brush="BattleInfoText" Brush.TextHorizontalAlignment="Center" Text="@CenterValue" />
+                        <TextWidget HorizontalAlignment="Right" VerticalAlignment="Top" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="700" ClipContents="false" Brush="BattleInfoText" Brush.TextHorizontalAlignment="Left" Text="@DefenderValue" />
+                    </Children>
+                </Widget>
             </Children>
         </Widget>
     </Window>

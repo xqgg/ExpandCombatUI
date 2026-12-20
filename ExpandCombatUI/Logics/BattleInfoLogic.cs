@@ -13,6 +13,26 @@ namespace ExpandCombatUI;
 public class BattleInfoLogic : MissionLogic
 {
     /// <summary>
+    /// 语言键：在场人数（英文默认文本 Remaining）。
+    /// </summary>
+    private const string ActiveLabelKey = "{=excmb_BattleInfo_Remaining}Remaining";
+
+    /// <summary>
+    /// 语言键：阵亡人数（英文默认文本 Dead）。
+    /// </summary>
+    private const string KilledLabelKey = "{=excmb_BattleInfo_Dead}Dead";
+
+    /// <summary>
+    /// 语言键：昏迷人数（英文默认文本 Wounded）。
+    /// </summary>
+    private const string UnconsciousLabelKey = "{=excmb_BattleInfo_Wounded}Wounded";
+
+    /// <summary>
+    /// 语言键：溃逃人数（英文默认文本 Routed）。
+    /// </summary>
+    private const string FledLabelKey = "{=excmb_BattleInfo_Routed}Routed";
+
+    /// <summary>
     /// 顶部兵力文本的 VM。
     /// </summary>
     private BattleInfoDisplayVM _battleInfoDisplayVM;
@@ -59,14 +79,20 @@ public class BattleInfoLogic : MissionLogic
                 // 数量变化才重算，避免每帧遍历所有单位
                 if (Mission.Current.Agents.Count != _lastAgentCount)
                 {
-                    _battleInfoDisplayVM.ShowValue = GetTroopBattleInfo();
+                    string attackerInfo;
+                    string defenderInfo;
+                    GetTroopBattleInfo(out attackerInfo, out defenderInfo);
+                    _battleInfoDisplayVM.AttackerValue = attackerInfo;
+                    _battleInfoDisplayVM.DefenderValue = defenderInfo;
                     _lastAgentCount = Mission.Current.Agents.Count;
                 }
             }
             else
             {
-                // 关闭显示时清空文本
-                _battleInfoDisplayVM.ShowValue = "";
+                // 关闭显示时清空文本，并重置计数缓存，保证重新开启后第一帧就会刷新
+                _battleInfoDisplayVM.AttackerValue = "";
+                _battleInfoDisplayVM.DefenderValue = "";
+                _lastAgentCount = -1;
             }
         }
         catch (Exception)
@@ -76,9 +102,10 @@ public class BattleInfoLogic : MissionLogic
     }
 
     /// <summary>
-    /// 遍历当前战斗的所有 Agent，按队伍和状态统计在场人数并累计各状态集合，返回拼接好的双方兵力文本。
+    /// 遍历当前战斗的所有 Agent，按队伍和状态统计在场人数并累计各状态集合，
+    /// 分别输出攻击方与防守方兵力文本（中间的分隔符由界面层固定显示）。
     /// </summary>
-    private string GetTroopBattleInfo()
+    private void GetTroopBattleInfo(out string attackerInfo, out string defenderInfo)
     {
         int attackerActiveCount = 0;
         int defenderActiveCount = 0;
@@ -125,7 +152,24 @@ public class BattleInfoLogic : MissionLogic
                     break;
             }
         }
-        // 使用原版内置文本键拼接，语言跟随游戏
-        return string.Format("{0}:{1}  {2}:{3}  {4}:{5}  {6}:{7}", (object)new TextObject("{=5CYdyMzj}", null), attackerActiveCount, (object)new TextObject("{=uvjOVy5P}", null), _attackerOutcomeAgents[(AgentState)4].Count, (object)new TextObject("{=bJ5SzaXp}", null), _attackerOutcomeAgents[(AgentState)3].Count, (object)new TextObject("{=Sj9Ux8jS}", null), _attackerOutcomeAgents[(AgentState)2].Count) + " VS " + string.Format("{0}:{1}  {2}:{3}  {4}:{5}  {6}:{7}", (object)new TextObject("{=5CYdyMzj}", null), defenderActiveCount, (object)new TextObject("{=uvjOVy5P}", null), _defenderOutcomeAgents[(AgentState)4].Count, (object)new TextObject("{=bJ5SzaXp}", null), _defenderOutcomeAgents[(AgentState)3].Count, (object)new TextObject("{=Sj9Ux8jS}", null), _defenderOutcomeAgents[(AgentState)2].Count);
+        // 使用原版内置文本键获取当前语言下的统计项标签
+        string activeLabel = new TextObject(ActiveLabelKey, null).ToString();
+        string killedLabel = new TextObject(KilledLabelKey, null).ToString();
+        string unconsciousLabel = new TextObject(UnconsciousLabelKey, null).ToString();
+        string fledLabel = new TextObject(FledLabelKey, null).ToString();
+
+        // 攻击方从左到右为 在场/阵亡/昏迷/溃逃，防守方按镜像顺序 溃逃/昏迷/阵亡/在场 排列，
+        // 使靠近中线 VS 的两侧都是“在场”，向外依次镜像对称
+        attackerInfo = string.Join("  ",
+            $"{activeLabel}:{attackerActiveCount}",
+            $"{killedLabel}:{_attackerOutcomeAgents[(AgentState)4].Count}",
+            $"{unconsciousLabel}:{_attackerOutcomeAgents[(AgentState)3].Count}",
+            $"{fledLabel}:{_attackerOutcomeAgents[(AgentState)2].Count}");
+
+        defenderInfo = string.Join("  ",
+            $"{fledLabel}:{_defenderOutcomeAgents[(AgentState)2].Count}",
+            $"{unconsciousLabel}:{_defenderOutcomeAgents[(AgentState)3].Count}",
+            $"{killedLabel}:{_defenderOutcomeAgents[(AgentState)4].Count}",
+            $"{activeLabel}:{defenderActiveCount}");
     }
 }

@@ -74,14 +74,14 @@ public class MCMSettings : AttributeGlobalSettings<MCMSettings>
     /// <summary>
     /// 血条上是否显示英雄的名字。
     /// </summary>
-    [SettingProperty("{=excmb_IsHeroShowName_Name}has show hero name", RequireRestart = false, HintText = "{=excmb_IsHeroShowName_Desc}", Order = 1)]
+    [SettingProperty("{=excmb_IsHeroShowName_Name}has show hero name", RequireRestart = false, HintText = "{=excmb_IsHeroShowName_Desc}Show or hide hero names on health bars. Takes effect next battle.", Order = 1)]
     [SettingPropertyGroup("{=excmb_UnitInfo}unit info", GroupOrder = 2)]
     public bool IsHeroShowName { get; set; } = true;
 
     /// <summary>
     /// 血条上是否显示普通士兵的名字。
     /// </summary>
-    [SettingProperty("{=excmb_IsUnitShowName_Name}has show unit name", RequireRestart = false, HintText = "{=excmb_IsUnitShowName_Desc}", Order = 1)]
+    [SettingProperty("{=excmb_IsUnitShowName_Name}has show unit name", RequireRestart = false, HintText = "{=excmb_IsUnitShowName_Desc}Show or hide troop names on health bars. Takes effect next battle.", Order = 1)]
     [SettingPropertyGroup("{=excmb_UnitInfo}unit info", GroupOrder = 2)]
     public bool IsUnitShowName { get; set; } = false;
 
@@ -109,7 +109,7 @@ public class MCMSettings : AttributeGlobalSettings<MCMSettings>
     /// <summary>
     /// 血条可见的最大距离，滑块范围 30 到 500，默认 100。
     /// </summary>
-    [SettingProperty("{=excmb_HealthBarsDistance_Name}visible distance of blood bar", 30, 500, RequireRestart = false, HintText = "{=excmb_HealthBarsDistance_Desc}", Order = 5)]
+    [SettingProperty("{=excmb_HealthBarsDistance_Name}visible distance of blood bar", 30, 500, RequireRestart = false, HintText = "{=excmb_HealthBarsDistance_Desc}Set the maximum distance at which health bars are visible.", Order = 5)]
     [SettingPropertyGroup("{=excmb_UnitInfo}unit info", GroupOrder = 2)]
     public int HealthBarsDistance { get; set; } = 100;
 
@@ -123,14 +123,14 @@ public class MCMSettings : AttributeGlobalSettings<MCMSettings>
     /// <summary>
     /// 是否显示命中目标的状态面板。
     /// </summary>
-    [SettingProperty("{=excmb_IsDisplayTargetStatus_Name}has show target status", RequireRestart = false, HintText = "{=excmb_IsDisplayTargetStatus_Desc}", Order = 1)]
+    [SettingProperty("{=excmb_IsDisplayTargetStatus_Name}has show target status", RequireRestart = false, HintText = "{=excmb_IsDisplayTargetStatus_Desc}Show or hide the target unit status panel; shows basic target info after attacking.", Order = 1)]
     [SettingPropertyGroup("{=excmb_TargetEnemyStatus}target enemy status", GroupOrder = 3)]
     public bool IsDisplayTargetStatus { get; set; } = true;
 
     /// <summary>
     /// 目标状态面板中是否显示目标的护甲信息文字。
     /// </summary>
-    [SettingProperty("{=excmb_IsDisplayTargetArmor_Name}has show target armor status", RequireRestart = false, HintText = "{=excmb_IsDisplayTargetArmor_Desc}", Order = 2)]
+    [SettingProperty("{=excmb_IsDisplayTargetArmor_Name}has show target armor status", RequireRestart = false, HintText = "{=excmb_IsDisplayTargetArmor_Desc}Show or hide the target unit's armor status.", Order = 2)]
     [SettingPropertyGroup("{=excmb_TargetEnemyStatus}target enemy status", GroupOrder = 3)]
     public bool IsDisplayTargetArmor { get; set; } = true;
 }

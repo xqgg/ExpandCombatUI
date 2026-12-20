@@ -42,12 +42,24 @@
         <string id="excmb_IsDisplayBattleInfo_Desc" text="开/关显示顶部战斗信息!"/>
 
 
+        <!-- MCM 分组 -->
         <string id="excmb_Default" text="默认"/>
         <string id="excmb_UnitInfo" text="队伍状态信息"/>
         <string id="excmb_TargetEnemyStatus" text="击中目标状态"/>
 
+        <!-- 顶部兵力信息 -->
+        <string id="excmb_BattleInfo_Remaining" text="剩余"/>
+        <string id="excmb_BattleInfo_Dead" text="死亡"/>
+        <string id="excmb_BattleInfo_Wounded" text="受伤"/>
+        <string id="excmb_BattleInfo_Routed" text="溃逃"/>
 
-        <string id="AllArmor" text="总防"/>
+        <!-- 目标护甲信息 -->
+        <string id="excmb_Armor_Total" text="总防"/>
+        <string id="excmb_Armor_Head" text="头甲"/>
+        <string id="excmb_Armor_Body" text="身甲"/>
+        <string id="excmb_Armor_Arm" text="臂甲"/>
+        <string id="excmb_Armor_Leg" text="腿甲"/>
+        <string id="excmb_Armor_Horse" text="坐骑护甲"/>
 
     </strings>
 </base>
