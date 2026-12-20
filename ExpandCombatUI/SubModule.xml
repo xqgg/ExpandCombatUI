@@ -1,27 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Module>
-    <Name value="ExpandCombatUI"/>
-    <Id value="ExpandCombatUI"/>
-    <Version value="v1.8.0"/>
-    <SingleplayerModule value="true"/>
-    <MultiplayerModule value="false"/>
+    <Name value="ExpandCombatUI" />
+    <Id value="ExpandCombatUI" />
+    <Version value="v1.5.7.0" />
+    <ModuleCategory value="Singleplayer" />
+    <ModuleType value="Community" />
+
     <DependedModules>
-        <DependedModule Id="StoryMode" />
-        <DependedModule Id="Bannerlord.MBOptionScreen"/>
-        <DependedModule Id="Native"/>
-        <DependedModule Id="SandBoxCore"/>
-        <DependedModule Id="Sandbox"/>
-        <DependedModule Id="CustomBattle"/>
+        <DependedModule Id="Native" />
+        <DependedModule Id="SandBoxCore" />
+        <DependedModule Id="Sandbox" />
+        <DependedModule Id="Bannerlord.MBOptionScreen" />
     </DependedModules>
+    <DependedModuleMetadatas>
+        <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" />
+    </DependedModuleMetadatas>
+
     <SubModules>
         <SubModule>
-            <Name value="MyMod"/>
-            <DLLName value="ExpandCombatUI.dll"/>
-            <SubModuleClassType value="ExpandCombatUI.SubModule"/>
-            <Tags>
-                <Tag key="DedicatedServerType" value="none" />
-                <Tag key="IsNoRenderModeElement" value="false" />
-            </Tags>
+            <Name value="ExpandCombatUI" />
+            <DLLName value="ExpandCombatUI.dll" />
+            <SubModuleClassType value="ExpandCombatUI.SubModule" />
         </SubModule>
     </SubModules>
-    <Xmls/>
 </Module>
