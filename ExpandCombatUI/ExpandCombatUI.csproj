@@ -151,5 +151,17 @@
         <Compile Include="Views\AgentStatusWidget.cs" />
         <Compile Include="Views\UnitStatusMissionView.cs" />
     </ItemGroup>
+    <ItemGroup>
+        <None Include="GUI\Brushes\BattleInfoBrush.xml" />
+        <None Include="GUI\Brushes\TargetStatus.xml" />
+        <None Include="GUI\Brushes\UnitHealthBar.xml" />
+        <None Include="GUI\Prefabs\BattleInfoDisplay.xml" />
+        <None Include="GUI\Prefabs\PlayerStatusDisplay.xml" />
+        <None Include="GUI\Prefabs\TargetStatusDisplay.xml" />
+        <None Include="GUI\Prefabs\UnitStatus.xml" />
+        <None Include="ModuleData\Languages\CNs\language_data.xml" />
+        <None Include="ModuleData\Languages\CNs\std_module_strings_CNs.xml" />
+        <None Include="SubModule.xml" />
+    </ItemGroup>
     <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

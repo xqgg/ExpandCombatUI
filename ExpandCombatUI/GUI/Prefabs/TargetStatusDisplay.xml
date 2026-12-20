@@ -5,19 +5,19 @@
         <Widget  WidthSizePolicy = "StretchToParent" HeightSizePolicy = "StretchToParent" IsVisible="@ShowTargetPanel">
             <Children>
                 <!--名称-->
-                <TextWidget Brush="TargetName"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="500" MarginTop="38"  Text="@TargetName"  />
+                <TextWidget Brush="TargetName"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="600" MarginTop="138"  Text="@TargetName"  />
                 <!--盾牌值-->
-                <FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="8"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="48"  Brush="TargetShieldHealthBarBrush" InitialAmount="@TargetShieldHealth"  MaxAmount="@TargetShieldHealthMax" IsVertical="false" IsVisible="@ShowTargetShieldBar"/>
+                <FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="10"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="150"  Brush="TargetShieldHealthBarBrush" InitialAmount="@TargetShieldHealth"  MaxAmount="@TargetShieldHealthMax" IsVertical="false" IsVisible="@ShowTargetShieldBar"/>
                 <!--单位健康值-->
-                <FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="20"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="56"  Brush="TargetHealthBarBrush" InitialAmount="@TargetHealth"  MaxAmount="@TargetHealthMax" IsVertical="false" />
-                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="56" PositionYOffset="-5" Sprite="HintBG@2x_9"  />
-                <TextWidget Brush="TargetHealthText"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="250" MarginTop="66"  Text="@TargetHealthText" />
+                <FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="25"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="158"  Brush="TargetHealthBarBrush" InitialAmount="@TargetHealth"  MaxAmount="@TargetHealthMax" IsVertical="false" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="262" SuggestedHeight="38" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="158" PositionYOffset="-6" Sprite="HintBG@2x_9"  />
+                <TextWidget Brush="TargetHealthText"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="310" MarginTop="168"  Text="@TargetHealthText" />
                 <!--马健康值-->
-                <FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="8"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="76"  Brush="TargetMountHealthBarBrush" InitialAmount="@TargetMountHealth"  MaxAmount="@TargetMountHealthMax" IsVertical="false" IsVisible="@ShowTargetMountBar"/>
+                <FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="10"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="178"  Brush="TargetMountHealthBarBrush" InitialAmount="@TargetMountHealth"  MaxAmount="@TargetMountHealthMax" IsVertical="false" IsVisible="@ShowTargetMountBar"/>
                 <!--目标护甲信息-->
-                <Widget SuggestedWidth="600" HorizontalAlignment="Center" IsVisible="@ShowTargetArmor">
+                <Widget SuggestedWidth="750" HorizontalAlignment="Center" IsVisible="@ShowTargetArmor">
                     <Children>
-                        <TextWidget Brush="TargetArmorText"  HorizontalAlignment="Left" VerticalAlignment="Top" SuggestedWidth="600" MarginLeft="200" MarginTop="60"  Text="@TargetArmorText" />
+                        <TextWidget Brush="TargetArmorText"  HorizontalAlignment="Left" VerticalAlignment="Top" SuggestedWidth="750" MarginTop="202"  Text="@TargetArmorText" />
                     </Children>
                 </Widget>
             </Children>
