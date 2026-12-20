@@ -124,14 +124,14 @@ public class MCMSettings : AttributeGlobalSettings<MCMSettings>
 	/// <summary>
 	/// 是否显示命中目标的状态面板。
 	/// </summary>
-	[SettingProperty("{=excmb_IsTargetEnemyStatusBars_Name}has show target status", RequireRestart = false, HintText = "{=excmb_IsTargetEnemyStatusBars_Desc}", Order = 1)]
+	[SettingProperty("{=excmb_IsDisplayTargetStatus_Name}has show target status", RequireRestart = false, HintText = "{=excmb_IsDisplayTargetStatus_Desc}", Order = 1)]
 	[SettingPropertyGroup("{=excmb_TargetEnemyStatus}target enemy status", GroupOrder = 3)]
-	public bool IsTargetEnemyStatusBars { get; set; } = true;
+	public bool IsDisplayTargetStatus { get; set; } = true;
 
 	/// <summary>
 	/// 目标状态面板中是否显示目标的护甲信息文字。
 	/// </summary>
-	[SettingProperty("{=excmb_IsTargetEnemyArmorStatusBars_Name}has show target armor status", RequireRestart = false, HintText = "{=excmb_IsTargetEnemyArmorStatusBars_Desc}", Order = 2)]
+	[SettingProperty("{=excmb_IsDisplayTargetArmor_Name}has show target armor status", RequireRestart = false, HintText = "{=excmb_IsDisplayTargetArmor_Desc}", Order = 2)]
 	[SettingPropertyGroup("{=excmb_TargetEnemyStatus}target enemy status", GroupOrder = 3)]
-	public bool IsTargetEnemyArmorStatusBars { get; set; } = true;
+	public bool IsDisplayTargetArmor { get; set; } = true;
 }

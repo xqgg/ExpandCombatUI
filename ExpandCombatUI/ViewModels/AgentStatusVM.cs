@@ -424,7 +424,7 @@ public class AgentStatusVM : ViewModel
 	/// <summary>
 	/// 由 UnitStatusVM 在单位可见时调用：每 2 秒按 MCM 开关决定是否显示名字，并刷新一次血量等数据。
 	/// </summary>
-	public void tick()
+	public void Tick()
 	{
 		// 每 2 秒才刷新名字/血量/盾，比位置刷新慢得多
 		if (_tickMissionTime.IsPast)

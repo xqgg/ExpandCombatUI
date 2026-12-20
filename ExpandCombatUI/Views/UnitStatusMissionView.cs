@@ -20,7 +20,7 @@ public class UnitStatusMissionView : MissionView
 	/// <summary>
 	/// 血条列表的数据源 VM。
 	/// </summary>
-	private UnitStatusVM _dataSource;
+	private UnitStatusVM _viewModel;
 
 	/// <summary>
 	/// 承载 UnitStatus 预制体的界面层。
@@ -41,45 +41,45 @@ public class UnitStatusMissionView : MissionView
 		Mission.TeamCollection teams = Mission.Current.Teams;
 		if (teams != null && teams.Count > 0 && ScreenManager.FocusedLayer != null)
 		{
-			_dataSource.Tick();
+			_viewModel.Tick();
 		}
 	}
 
 	/// <summary>
-	/// 战斗界面初始化回调：调用 UnitStatusInitialize 创建血条界面。
+	/// 战斗界面初始化回调：调用 CreateUI 创建血条界面。
 	/// </summary>
 	public override void OnMissionScreenInitialize()
 	{
 		base.OnMissionScreenInitialize();
-		UnitStatusInitialize();
+		CreateUI();
 	}
 
 	/// <summary>
 	/// 获取战斗相机，创建 UnitStatusVM 与界面层，加载 UnitStatus 预制体并挂到顶层屏幕。
 	/// </summary>
-	public void UnitStatusInitialize()
+	private void CreateUI()
 	{
 		try
 		{
-			Camera val = null;
+			Camera camera = null;
 			if (MissionScreen == null || (NativeObject)(object)MissionScreen.CombatCamera == (NativeObject)null)
 			{
 				ScreenBase topScreen = ScreenManager.TopScreen;
-				MissionScreen val2 = (MissionScreen)(object)((topScreen is MissionScreen) ? topScreen : null);
-				if (val2 == null)
+				MissionScreen missionScreen = (MissionScreen)(object)((topScreen is MissionScreen) ? topScreen : null);
+				if (missionScreen == null)
 				{
 					return;
 				}
-				val = val2.CombatCamera;
+				camera = missionScreen.CombatCamera;
 			}
 			else
 			{
-				val = MissionScreen.CombatCamera;
+				camera = MissionScreen.CombatCamera;
 			}
 			// 排序沿用 ViewOrderPriority
-			_dataSource = new UnitStatusVM(val);
+			_viewModel = new UnitStatusVM(camera);
 			_gauntletLayer = new GauntletLayer("GauntletLayer", base.ViewOrderPriority, false);
-			_gauntletLayer.LoadMovie("UnitStatus", _dataSource);
+			_gauntletLayer.LoadMovie("UnitStatus", _viewModel);
 			ScreenManager.TopScreen.AddLayer(_gauntletLayer);
 			_initialized = true;
 		}
@@ -90,24 +90,24 @@ public class UnitStatusMissionView : MissionView
 	}
 
 	/// <summary>
-	/// 战斗界面销毁回调：调用 UnitStatusFinalize 清理血条界面。
+	/// 战斗界面销毁回调：调用 DestroyUI 清理血条界面。
 	/// </summary>
 	public override void OnMissionScreenFinalize()
 	{
 		base.OnMissionScreenFinalize();
-		UnitStatusFinalize();
+		DestroyUI();
 	}
 
 	/// <summary>
 	/// 移除界面层、结束数据源并清空引用，重置初始化标记。
 	/// </summary>
-	public void UnitStatusFinalize()
+	private void DestroyUI()
 	{
 		if (_initialized)
 		{
 			MissionScreen.RemoveLayer(_gauntletLayer);
-			_dataSource.OnFinalize();
-			_dataSource = null;
+			_viewModel.OnFinalize();
+			_viewModel = null;
 			_gauntletLayer = null;
 			_initialized = false;
 		}
@@ -138,7 +138,7 @@ public class UnitStatusMissionView : MissionView
 			// 过滤：人形且有队伍；友军/敌军/英雄任一开关命中即加入（& 按位与，布尔下同 &&）
 			if ((GlobalSettings<MCMSettings>.Instance.IsAllyHealthBars & isPlayerAlly) || (GlobalSettings<MCMSettings>.Instance.IsEnemyHealthBars && !isPlayerAlly) || (GlobalSettings<MCMSettings>.Instance.IsHeroHealthBars && agent.IsHero))
 			{
-				_dataSource.AddAgentToMap(agent);
+				_viewModel.AddAgentToMap(agent);
 				return true;
 			}
 		}
@@ -154,7 +154,7 @@ public class UnitStatusMissionView : MissionView
 		if (_initialized)
 		{
 			// 单位离场只登记待删，真正删除在下一次 20ms 刷新里做
-			_dataSource.OnAgentRemoved(affectedAgent);
+			_viewModel.OnAgentRemoved(affectedAgent);
 		}
 	}
 
@@ -177,7 +177,7 @@ public class UnitStatusMissionView : MissionView
 			AddAgent(target);
 		}
 		// 是否在映射表中由 OnAgentHit 内部判断，不在表里（如被开关过滤）则直接跳过
-		_dataSource.OnAgentHit(affectedAgent);
+		_viewModel.OnAgentHit(affectedAgent);
 	}
 
 	/// <summary>
@@ -189,7 +189,7 @@ public class UnitStatusMissionView : MissionView
 		if (_initialized)
 		{
 			// 上下马后刷新一次，更新坐骑血条
-			_dataSource.OnAgentMount(agent);
+			_viewModel.OnAgentMount(agent);
 		}
 	}
 
@@ -201,7 +201,7 @@ public class UnitStatusMissionView : MissionView
 		base.OnAgentDismount(agent);
 		if (_initialized)
 		{
-			_dataSource.OnAgentDismount(agent);
+			_viewModel.OnAgentDismount(agent);
 		}
 	}
 }

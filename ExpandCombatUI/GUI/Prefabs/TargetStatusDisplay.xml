@@ -2,7 +2,7 @@
 	<Constants>
 	</Constants>
 	<Window>
-		<Widget  WidthSizePolicy = "StretchToParent" HeightSizePolicy = "StretchToParent" IsVisible="@ShowTargetStatusBar">
+		<Widget  WidthSizePolicy = "StretchToParent" HeightSizePolicy = "StretchToParent" IsVisible="@ShowTargetPanel">
 			<Children>
 				<!--名称-->
 				<TextWidget Brush="TargetName"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="500" MarginTop="38"  Text="@TargetName"  />
@@ -15,7 +15,7 @@
 				<!--马健康值-->
 				<FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="8"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="76"  Brush="TargetMountHealthBarBrush" InitialAmount="@TargetMountHealth"  MaxAmount="@TargetMountHealthMax" IsVertical="false" IsVisible="@ShowTargetMountBar"/>
 				<!--目标护甲信息-->
-				<Widget SuggestedWidth="600" HorizontalAlignment="Center" IsVisible="@ShowTargetArmorBar">
+				<Widget SuggestedWidth="600" HorizontalAlignment="Center" IsVisible="@ShowTargetArmor">
 					<Children>
 						<TextWidget Brush="TargetArmorText"  HorizontalAlignment="Left" VerticalAlignment="Top" SuggestedWidth="600" MarginLeft="200" MarginTop="60"  Text="@TargetArmorText" />
 					</Children>

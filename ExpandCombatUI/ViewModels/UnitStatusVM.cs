@@ -87,66 +87,66 @@ public class UnitStatusVM : ViewModel
 	/// </summary>
 	private void RefreshAgentStatus()
 	{
-		foreach (KeyValuePair<Agent, AgentStatusVM> item in _agentStatusMap)
+		foreach (KeyValuePair<Agent, AgentStatusVM> entry in _agentStatusMap)
 		{
-			Agent key = item.Key;
-			AgentStatusVM value = item.Value;
+			Agent agent = entry.Key;
+			AgentStatusVM agentStatusVM = entry.Value;
 			// H 键隐藏全部血条
 			if (_keyToggledHide)
 			{
-				value.IsHidden = true;
+				agentStatusVM.IsHidden = true;
 				continue;
 			}
 			// 死亡/离场：先登记待删，避免遍历字典时改集合
-			if (key.Health <= 0f)
+			if (agent.Health <= 0f)
 			{
-				RemoveAgent(key);
+				RemoveAgent(agent);
 				continue;
 			}
 			// 不给自己画血条
-			if (key.IsMainAgent && key.IsPlayerControlled)
+			if (agent.IsMainAgent && agent.IsPlayerControlled)
 			{
-				value.IsHidden = true;
+				agentStatusVM.IsHidden = true;
 				continue;
 			}
-			Vec3 position = key.Position;
-			value.Distance = position.Distance(_camera.Position);
+			Vec3 position = agent.Position;
+			agentStatusVM.Distance = position.Distance(_camera.Position);
 			// 超过 MCM 设置的距离就隐藏
-			if (value.Distance > (float)GlobalSettings<MCMSettings>.Instance.HealthBarsDistance)
+			if (agentStatusVM.Distance > (float)GlobalSettings<MCMSettings>.Instance.HealthBarsDistance)
 			{
-				value.IsHidden = true;
+				agentStatusVM.IsHidden = true;
 				continue;
 			}
 			// 抬高到头顶：骑乘 3.2m，步战 2.2m
-			position.z += (key.HasMount ? 3.2f : 2.2f);
+			position.z += (agent.HasMount ? 3.2f : 2.2f);
 			float screenXPosition = 0f;
 			float screenYPosition = 0f;
-			float num = 0f;
-			// 世界坐标投影为屏幕像素；num < 0 表示在相机背后
-			MBWindowManager.WorldToScreen(_camera, position, ref screenXPosition, ref screenYPosition, ref num);
-			if (num >= 0f)
+			float depth = 0f;
+			// 世界坐标投影为屏幕像素；depth < 0 表示在相机背后
+			MBWindowManager.WorldToScreen(_camera, position, ref screenXPosition, ref screenYPosition, ref depth);
+			if (depth >= 0f)
 			{
-				value.IsHidden = false;
-				value.ScreenXPosition = screenXPosition;
-				value.ScreenYPosition = screenYPosition;
+				agentStatusVM.IsHidden = false;
+				agentStatusVM.ScreenXPosition = screenXPosition;
+				agentStatusVM.ScreenYPosition = screenYPosition;
 				// 单位自身的数据（血量/名字）另有 2 秒节流
-				value.tick();
+				agentStatusVM.Tick();
 			}
 			else
 			{
-				value.IsHidden = true;
+				agentStatusVM.IsHidden = true;
 			}
 		}
 		// 统一处理待删名单
-		for (int num2 = _removeAgentList.Count; num2 > 0; num2--)
+		for (int index = _removeAgentList.Count; index > 0; index--)
 		{
-			Agent key2 = _removeAgentList[num2 - 1];
-			if (_agentStatusMap.ContainsKey(key2))
+			Agent removedAgent = _removeAgentList[index - 1];
+			if (_agentStatusMap.ContainsKey(removedAgent))
 			{
-				_agentStatusList.Remove(_agentStatusMap[key2]);
-				_agentStatusMap.Remove(key2);
+				_agentStatusList.Remove(_agentStatusMap[removedAgent]);
+				_agentStatusMap.Remove(removedAgent);
 			}
-			_removeAgentList.RemoveAt(num2 - 1);
+			_removeAgentList.RemoveAt(index - 1);
 		}
 	}
 
@@ -163,20 +163,20 @@ public class UnitStatusVM : ViewModel
 	/// </summary>
 	public void OnAgentHit(Agent agent)
 	{
-		Agent val = null;
+		Agent target = null;
 		// 打马转为骑手
 		if (agent.IsMount)
 		{
-			val = agent.RiderAgent;
+			target = agent.RiderAgent;
 		}
 		else if (agent.IsHuman)
 		{
-			val = agent;
+			target = agent;
 		}
 		// 被命中的单位立即更新一次血量
-		if (val != null && _agentStatusMap.ContainsKey(val))
+		if (target != null && _agentStatusMap.ContainsKey(target))
 		{
-			_agentStatusMap[val].UpdateAgent();
+			_agentStatusMap[target].UpdateAgent();
 		}
 	}
 

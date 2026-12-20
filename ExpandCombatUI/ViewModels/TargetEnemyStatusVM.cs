@@ -10,62 +10,62 @@ public class TargetEnemyStatusVM : ViewModel
 	/// <summary>
 	/// 目标名字文本的存储字段。
 	/// </summary>
-	private string targetName = "";
+	private string _targetName = "";
 
 	/// <summary>
 	/// 面板是否显示的存储字段。
 	/// </summary>
-	private bool showTargetStatusBar = false;
+	private bool _showTargetPanel = false;
 
 	/// <summary>
 	/// 护甲文字信息的存储字段。
 	/// </summary>
-	private string targetArmorText = "";
+	private string _targetArmorText = "";
 
 	/// <summary>
 	/// 目标当前血量的存储字段。
 	/// </summary>
-	private int targetHealth = 100;
+	private int _targetHealth = 100;
 
 	/// <summary>
 	/// 目标最大血量的存储字段。
 	/// </summary>
-	private int targetHealthMax = 100;
+	private int _targetHealthMax = 100;
 
 	/// <summary>
 	/// 目标坐骑当前血量的存储字段。
 	/// </summary>
-	private int targetMountHealth = 50;
+	private int _targetMountHealth = 50;
 
 	/// <summary>
 	/// 目标坐骑最大血量的存储字段。
 	/// </summary>
-	private int targetMountHealthMax = 100;
+	private int _targetMountHealthMax = 100;
 
 	/// <summary>
 	/// 目标盾牌当前耐久的存储字段。
 	/// </summary>
-	private int targetShieldHealth = 50;
+	private int _targetShieldHealth = 50;
 
 	/// <summary>
 	/// 盾牌条是否显示的存储字段。
 	/// </summary>
-	private bool showTargetShieldBar = false;
+	private bool _showTargetShieldBar = false;
 
 	/// <summary>
 	/// 目标盾牌最大耐久的存储字段。
 	/// </summary>
-	private int targetShieldHealthMax = 100;
+	private int _targetShieldHealthMax = 100;
 
 	/// <summary>
 	/// 坐骑条是否显示的存储字段。
 	/// </summary>
-	private bool showTargetMountBar = false;
+	private bool _showTargetMountBar = false;
 
 	/// <summary>
 	/// 护甲信息是否显示的存储字段。
 	/// </summary>
-	private bool showTargetArmorBar = true;
+	private bool _showTargetArmor = true;
 
 	/// <summary>
 	/// 目标名字文本（普通兵带兵种等级前缀），绑定 XML 的 @TargetName。
@@ -75,13 +75,13 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return targetName;
+			return _targetName;
 		}
 		set
 		{
-			if (targetName != value)
+			if (_targetName != value)
 			{
-				targetName = value;
+				_targetName = value;
 				OnPropertyChanged("TargetName");
 			}
 		}
@@ -90,24 +90,24 @@ public class TargetEnemyStatusVM : ViewModel
 	/// <summary>
 	/// 血量的括号文本“（当前/上限）”，计算属性，没有单独的存储字段。
 	/// </summary>
-	public string TargetHealthText => $" ({targetHealth}/{targetHealthMax})";
+	public string TargetHealthText => $" ({_targetHealth}/{_targetHealthMax})";
 
 	/// <summary>
-	/// 整个目标状态面板是否显示，绑定 XML 的 @ShowTargetStatusBar。
+	/// 整个目标状态面板是否显示，绑定 XML 的 @ShowTargetPanel。
 	/// </summary>
 	[DataSourceProperty]
-	public bool ShowTargetStatusBar
+	public bool ShowTargetPanel
 	{
 		get
 		{
-			return showTargetStatusBar;
+			return _showTargetPanel;
 		}
 		set
 		{
-			if (showTargetStatusBar != value)
+			if (_showTargetPanel != value)
 			{
-				showTargetStatusBar = value;
-				OnPropertyChanged("ShowTargetStatusBar");
+				_showTargetPanel = value;
+				OnPropertyChanged("ShowTargetPanel");
 			}
 		}
 	}
@@ -120,11 +120,11 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return targetArmorText;
+			return _targetArmorText;
 		}
 		set
 		{
-			targetArmorText = value;
+			_targetArmorText = value;
 			OnPropertyChanged("TargetArmorText");
 		}
 	}
@@ -137,13 +137,13 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return targetHealth;
+			return _targetHealth;
 		}
 		set
 		{
-			if (targetHealth != value)
+			if (_targetHealth != value)
 			{
-				targetHealth = value;
+				_targetHealth = value;
 				OnPropertyChanged("TargetHealth");
 				OnPropertyChanged("TargetHealthText");
 			}
@@ -158,13 +158,13 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return targetHealthMax;
+			return _targetHealthMax;
 		}
 		set
 		{
-			if (targetHealthMax != value)
+			if (_targetHealthMax != value)
 			{
-				targetHealthMax = value;
+				_targetHealthMax = value;
 				OnPropertyChanged("TargetHealthMax");
 				OnPropertyChanged("TargetHealthText");
 			}
@@ -179,13 +179,13 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return targetMountHealth;
+			return _targetMountHealth;
 		}
 		set
 		{
-			if (targetMountHealth != value)
+			if (_targetMountHealth != value)
 			{
-				targetMountHealth = value;
+				_targetMountHealth = value;
 				OnPropertyChanged("TargetMountHealth");
 			}
 		}
@@ -199,13 +199,13 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return targetMountHealthMax;
+			return _targetMountHealthMax;
 		}
 		set
 		{
-			if (targetMountHealthMax != value)
+			if (_targetMountHealthMax != value)
 			{
-				targetMountHealthMax = value;
+				_targetMountHealthMax = value;
 				OnPropertyChanged("TargetMountHealthMax");
 			}
 		}
@@ -219,11 +219,11 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return targetShieldHealth;
+			return _targetShieldHealth;
 		}
 		set
 		{
-			targetShieldHealth = value;
+			_targetShieldHealth = value;
 			OnPropertyChanged("TargetShieldHealth");
 		}
 	}
@@ -236,13 +236,13 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return targetShieldHealthMax;
+			return _targetShieldHealthMax;
 		}
 		set
 		{
-			if (targetShieldHealthMax != value)
+			if (_targetShieldHealthMax != value)
 			{
-				targetShieldHealthMax = value;
+				_targetShieldHealthMax = value;
 				OnPropertyChanged("TargetShieldHealthMax");
 			}
 		}
@@ -256,13 +256,13 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return showTargetShieldBar;
+			return _showTargetShieldBar;
 		}
 		set
 		{
-			if (showTargetShieldBar != value)
+			if (_showTargetShieldBar != value)
 			{
-				showTargetShieldBar = value;
+				_showTargetShieldBar = value;
 				OnPropertyChanged("ShowTargetShieldBar");
 			}
 		}
@@ -276,34 +276,34 @@ public class TargetEnemyStatusVM : ViewModel
 	{
 		get
 		{
-			return showTargetMountBar;
+			return _showTargetMountBar;
 		}
 		set
 		{
-			if (showTargetMountBar != value)
+			if (_showTargetMountBar != value)
 			{
-				showTargetMountBar = value;
+				_showTargetMountBar = value;
 				OnPropertyChanged("ShowTargetMountBar");
 			}
 		}
 	}
 
 	/// <summary>
-	/// 护甲信息是否显示，绑定 XML 的 @ShowTargetArmorBar；由逻辑层每帧同步 MCM 设置项。
+	/// 护甲信息是否显示，绑定 XML 的 @ShowTargetArmor；由逻辑层每帧同步 MCM 设置项。
 	/// </summary>
 	[DataSourceProperty]
-	public bool ShowTargetArmorBar
+	public bool ShowTargetArmor
 	{
 		get
 		{
-			return showTargetArmorBar;
+			return _showTargetArmor;
 		}
 		set
 		{
-			if (showTargetArmorBar != value)
+			if (_showTargetArmor != value)
 			{
-				showTargetArmorBar = value;
-				OnPropertyChanged("ShowTargetArmorBar");
+				_showTargetArmor = value;
+				OnPropertyChanged("ShowTargetArmor");
 			}
 		}
 	}

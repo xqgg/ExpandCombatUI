@@ -6,11 +6,11 @@
 	<strings>
 		<string id="excmb_ModName" text="扩展战斗界面"/>
 
-		<string id="excmb_IsTargetEnemyStatusBars_Name" text="显示目标单位状态"/>
-		<string id="excmb_IsTargetEnemyStatusBars_Desc" text="开/关显示目标单位状态,攻击后显示目标的基础信息."/>
+		<string id="excmb_IsDisplayTargetStatus_Name" text="显示目标单位状态"/>
+		<string id="excmb_IsDisplayTargetStatus_Desc" text="开/关显示目标单位状态,攻击后显示目标的基础信息."/>
 
-		<string id="excmb_IsTargetEnemyArmorStatusBars_Name" text="显示目标单位护甲状态"/>
-		<string id="excmb_IsTargetEnemyArmorStatusBars_Desc" text="开/关显示目标单位护甲状态."/>
+		<string id="excmb_IsDisplayTargetArmor_Name" text="显示目标单位护甲状态"/>
+		<string id="excmb_IsDisplayTargetArmor_Desc" text="开/关显示目标单位护甲状态."/>
 		
 		<string id="excmb_IsAllyHealthBars_Name" text="显示玩家部队血条"/>
 		<string id="excmb_IsAllyHealthBars_Desc" text="开/关显示玩家部队血条,切换后下次生效!"/>

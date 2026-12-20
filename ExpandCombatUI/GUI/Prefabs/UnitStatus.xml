@@ -7,14 +7,14 @@
 						<AgentStatusWidget StackLayout.LayoutMethod="VerticalBottomToTop" AgentVM="@AgentVM" IsHidden="@IsHidden" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" >
 							<Children>
 								<!--名称  -->
-								<TextWidget Id="AgentTargetNameBar" Brush="AgentTargetName"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedHeight="25" Text="@TargetName" AutoHideIfEmpty="true" ClipContents="true" IsVisible="@HasTargetName"/>
+								<TextWidget Id="AgentNameText" Brush="AgentTargetName"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedHeight="25" Text="@TargetName" AutoHideIfEmpty="true" ClipContents="true" IsVisible="@HasTargetName"/>
 								<!--盾牌值-->
 								<FillBar Id="AgentShieldHealthBar" Brush="AgentShieldHealthBarBrush" HorizontalAlignment="Center" VerticalAlignment="Center"  IsVertical="false" MaxAmount="@MaxShieldHealth" CurrentAmount="@ShieldHealth" IsVisible="@HasShield"/>
 								<!--单位健康值-->
 								<FillBar Id="AgentHealthBar" Brush="AgentHealthBarBrush" HorizontalAlignment="Center" VerticalAlignment="Center" IsVertical="false" MaxAmount="@MaxHealth" CurrentAmount="@Health" >
 									<Children>
 										<!--单位健康文本值-->
-										<TextWidget Id="AgentHealthTextBar" Brush="AgentHealthTextName" HorizontalAlignment="Center" VerticalAlignment="Center" IsVertical="false" SuggestedHeight="15" SuggestedWidth="120" Text="@HealthText" AutoHideIfEmpty="true" MarginTop="0" PositionYOffset="0"/>
+										<TextWidget Id="AgentHealthText" Brush="AgentHealthTextName" HorizontalAlignment="Center" VerticalAlignment="Center" IsVertical="false" SuggestedHeight="15" SuggestedWidth="120" Text="@HealthText" AutoHideIfEmpty="true" MarginTop="0" PositionYOffset="0"/>
 									</Children>
 								</FillBar>
 								<!--马健康值-->

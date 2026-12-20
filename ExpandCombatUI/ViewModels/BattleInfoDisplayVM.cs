@@ -40,8 +40,8 @@ public class BattleInfoDisplayVM : ViewModel
 	public BattleInfoDisplayVM()
 	{
 		// 构造即建层并挂到顶层屏幕
-		GauntletLayer val = new GauntletLayer("GauntletLayer", 1, true);
-		val.LoadMovie("BattleInfoDisplay", this);
-		ScreenManager.TopScreen.AddLayer(val);
+		GauntletLayer layer = new GauntletLayer("GauntletLayer", 1, true);
+		layer.LoadMovie("BattleInfoDisplay", this);
+		ScreenManager.TopScreen.AddLayer(layer);
 	}
 }

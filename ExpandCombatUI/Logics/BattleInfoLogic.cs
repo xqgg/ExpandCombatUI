@@ -15,36 +15,36 @@ public class BattleInfoLogic : MissionLogic
 	/// <summary>
 	/// 顶部兵力文本的 VM。
 	/// </summary>
-	public BattleInfoDisplayVM battleInfoDisplayVM;
+	private BattleInfoDisplayVM _battleInfoDisplayVM;
 
 	/// <summary>
 	/// 攻击方已离场单位的分桶表，键为 AgentState（2 溃逃、3 昏迷、4 阵亡），用集合去重计数。
 	/// </summary>
-	private Dictionary<AgentState, List<Agent>> AttackerTeamCountArr = new Dictionary<AgentState, List<Agent>>();
+	private Dictionary<AgentState, List<Agent>> _attackerOutcomeAgents = new Dictionary<AgentState, List<Agent>>();
 
 	/// <summary>
 	/// 防守方已离场单位的分桶表，结构与攻击方相同。
 	/// </summary>
-	private Dictionary<AgentState, List<Agent>> DefenderTeamCountArr = new Dictionary<AgentState, List<Agent>>();
+	private Dictionary<AgentState, List<Agent>> _defenderOutcomeAgents = new Dictionary<AgentState, List<Agent>>();
 
 	/// <summary>
 	/// 上次统计时的 Agent 总数，用于只在数量变化时重新统计。
 	/// </summary>
-	private int lastAgentCount = 0;
+	private int _lastAgentCount = 0;
 
 	/// <summary>
 	/// 战斗开始后调用：创建兵力显示 VM，并初始化两张分桶表中的各个状态集合。
 	/// </summary>
 	public override void AfterStart()
 	{
-		battleInfoDisplayVM = new BattleInfoDisplayVM();
+		_battleInfoDisplayVM = new BattleInfoDisplayVM();
 		// 2=溃逃 3=昏迷 4=阵亡，按状态分桶用于去重计数
-		AttackerTeamCountArr[(AgentState)2] = new List<Agent>();
-		AttackerTeamCountArr[(AgentState)3] = new List<Agent>();
-		AttackerTeamCountArr[(AgentState)4] = new List<Agent>();
-		DefenderTeamCountArr[(AgentState)2] = new List<Agent>();
-		DefenderTeamCountArr[(AgentState)3] = new List<Agent>();
-		DefenderTeamCountArr[(AgentState)4] = new List<Agent>();
+		_attackerOutcomeAgents[(AgentState)2] = new List<Agent>();
+		_attackerOutcomeAgents[(AgentState)3] = new List<Agent>();
+		_attackerOutcomeAgents[(AgentState)4] = new List<Agent>();
+		_defenderOutcomeAgents[(AgentState)2] = new List<Agent>();
+		_defenderOutcomeAgents[(AgentState)3] = new List<Agent>();
+		_defenderOutcomeAgents[(AgentState)4] = new List<Agent>();
 	}
 
 	/// <summary>
@@ -57,16 +57,16 @@ public class BattleInfoLogic : MissionLogic
 			if (GlobalSettings<MCMSettings>.Instance.IsDisplayBattleInfo)
 			{
 				// 数量变化才重算，避免每帧遍历所有单位
-				if (Mission.Current.Agents.Count != lastAgentCount)
+				if (Mission.Current.Agents.Count != _lastAgentCount)
 				{
-					battleInfoDisplayVM.ShowValue = getTroopBattleInfo();
-					lastAgentCount = Mission.Current.Agents.Count;
+					_battleInfoDisplayVM.ShowValue = GetTroopBattleInfo();
+					_lastAgentCount = Mission.Current.Agents.Count;
 				}
 			}
 			else
 			{
 				// 关闭显示时清空文本
-				battleInfoDisplayVM.ShowValue = "";
+				_battleInfoDisplayVM.ShowValue = "";
 			}
 		}
 		catch (Exception)
@@ -78,55 +78,54 @@ public class BattleInfoLogic : MissionLogic
 	/// <summary>
 	/// 遍历当前战斗的所有 Agent，按队伍和状态统计在场人数并累计各状态集合，返回拼接好的双方兵力文本。
 	/// </summary>
-	private string getTroopBattleInfo()
+	private string GetTroopBattleInfo()
 	{
-		int num = 0;
-		int num2 = 0;
-		foreach (Agent item in Mission.Current.AllAgents)
+		int attackerActiveCount = 0;
+		int defenderActiveCount = 0;
+		foreach (Agent agent in Mission.Current.AllAgents)
 		{
 			// 跳过坐骑和无队伍的 Agent
-			if (item.IsMount || item.Team == null)
+			if (agent.IsMount || agent.Team == null)
 			{
 				continue;
 			}
-			Dictionary<AgentState, List<Agent>> dictionary = (item.Team.IsAttacker ? AttackerTeamCountArr : DefenderTeamCountArr);
-			AgentState state = item.State;
-			AgentState val = state;
-			switch ((int)val)
+			Dictionary<AgentState, List<Agent>> outcomeAgents = (agent.Team.IsAttacker ? _attackerOutcomeAgents : _defenderOutcomeAgents);
+			AgentState state = agent.State;
+			switch ((int)state)
 			{
 			// 1=Active 在场：直接累加
 			case 1:
-				if (item.Team.IsAttacker)
+				if (agent.Team.IsAttacker)
 				{
-					num++;
+					attackerActiveCount++;
 				}
 				else
 				{
-					num2++;
+					defenderActiveCount++;
 				}
 				break;
 			// 4/3/2 各自放进桶里并去重
 			case 4:
-				if (!dictionary[(AgentState)4].Contains(item))
+				if (!outcomeAgents[(AgentState)4].Contains(agent))
 				{
-					dictionary[(AgentState)4].Add(item);
+					outcomeAgents[(AgentState)4].Add(agent);
 				}
 				break;
 			case 3:
-				if (!dictionary[(AgentState)3].Contains(item))
+				if (!outcomeAgents[(AgentState)3].Contains(agent))
 				{
-					dictionary[(AgentState)3].Add(item);
+					outcomeAgents[(AgentState)3].Add(agent);
 				}
 				break;
 			case 2:
-				if (!dictionary[(AgentState)2].Contains(item))
+				if (!outcomeAgents[(AgentState)2].Contains(agent))
 				{
-					dictionary[(AgentState)2].Add(item);
+					outcomeAgents[(AgentState)2].Add(agent);
 				}
 				break;
 			}
 		}
 		// 使用原版内置文本键拼接，语言跟随游戏
-		return string.Format("{0}:{1}  {2}:{3}  {4}:{5}  {6}:{7}", (object)new TextObject("{=5CYdyMzj}", null), num, (object)new TextObject("{=uvjOVy5P}", null), AttackerTeamCountArr[(AgentState)4].Count, (object)new TextObject("{=bJ5SzaXp}", null), AttackerTeamCountArr[(AgentState)3].Count, (object)new TextObject("{=Sj9Ux8jS}", null), AttackerTeamCountArr[(AgentState)2].Count) + " VS " + string.Format("{0}:{1}  {2}:{3}  {4}:{5}  {6}:{7}", (object)new TextObject("{=5CYdyMzj}", null), num2, (object)new TextObject("{=uvjOVy5P}", null), DefenderTeamCountArr[(AgentState)4].Count, (object)new TextObject("{=bJ5SzaXp}", null), DefenderTeamCountArr[(AgentState)3].Count, (object)new TextObject("{=Sj9Ux8jS}", null), DefenderTeamCountArr[(AgentState)2].Count);
+		return string.Format("{0}:{1}  {2}:{3}  {4}:{5}  {6}:{7}", (object)new TextObject("{=5CYdyMzj}", null), attackerActiveCount, (object)new TextObject("{=uvjOVy5P}", null), _attackerOutcomeAgents[(AgentState)4].Count, (object)new TextObject("{=bJ5SzaXp}", null), _attackerOutcomeAgents[(AgentState)3].Count, (object)new TextObject("{=Sj9Ux8jS}", null), _attackerOutcomeAgents[(AgentState)2].Count) + " VS " + string.Format("{0}:{1}  {2}:{3}  {4}:{5}  {6}:{7}", (object)new TextObject("{=5CYdyMzj}", null), defenderActiveCount, (object)new TextObject("{=uvjOVy5P}", null), _defenderOutcomeAgents[(AgentState)4].Count, (object)new TextObject("{=bJ5SzaXp}", null), _defenderOutcomeAgents[(AgentState)3].Count, (object)new TextObject("{=Sj9Ux8jS}", null), _defenderOutcomeAgents[(AgentState)2].Count);
 	}
 }

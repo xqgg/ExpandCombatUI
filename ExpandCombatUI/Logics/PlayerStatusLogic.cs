@@ -11,12 +11,12 @@ internal class PlayerStatusLogic : MissionLogic
 	/// <summary>
 	/// 右下角三行文本（盾牌、血量、坐骑）的 VM。
 	/// </summary>
-	public PlayerStatusVM hvm;
+	private PlayerStatusVM _playerStatusVM;
 
 	/// <summary>
 	/// 下次允许刷新面板的时刻，用于限制刷新频率。
 	/// </summary>
-	private MissionTime updateHealthDisplay;
+	private MissionTime _nextRefreshTime;
 
 	/// <summary>
 	/// 战斗开始后调用：创建状态面板 VM，构造函数里会自行建图层并挂到屏幕。
@@ -24,7 +24,7 @@ internal class PlayerStatusLogic : MissionLogic
 	public override void AfterStart()
 	{
 		// VM 的构造函数里创建图层并挂到屏幕
-		hvm = new PlayerStatusVM();
+		_playerStatusVM = new PlayerStatusVM();
 	}
 
 	/// <summary>
@@ -34,43 +34,43 @@ internal class PlayerStatusLogic : MissionLogic
 	{
 		try
 		{
-			Agent main = Agent.Main;
-			if (main != null)
+			Agent player = Agent.Main;
+			if (player != null)
 			{
 				// 节流：首次默认值视为已过期，第一帧就会刷新
-				if (updateHealthDisplay.IsPast)
+				if (_nextRefreshTime.IsPast)
 				{
 					// 有玩家就显示面板
-					hvm.ShowBar = true;
-					hvm.PlayerHealthText = (int)main.Health + "/" + (int)main.HealthLimit;
+					_playerStatusVM.ShowPanel = true;
+					_playerStatusVM.PlayerHealthText = (int)player.Health + "/" + (int)player.HealthLimit;
 					// 有坐骑才显示马血
-					if (main.HasMount)
+					if (player.HasMount)
 					{
-						hvm.PlayerMountHealth = (int)main.MountAgent.Health + "/" + (int)main.MountAgent.HealthLimit;
+						_playerStatusVM.PlayerMountHealth = (int)player.MountAgent.Health + "/" + (int)player.MountAgent.HealthLimit;
 					}
 					else
 					{
-						hvm.PlayerMountHealth = "";
+						_playerStatusVM.PlayerMountHealth = "";
 					}
 					// 只统计正举着的盾；背在背上的不算
-					MissionWeapon wieldedOffhandWeapon = main.WieldedOffhandWeapon;
+					MissionWeapon wieldedOffhandWeapon = player.WieldedOffhandWeapon;
 					if (!wieldedOffhandWeapon.IsEmpty && wieldedOffhandWeapon.IsShield())
 					{
-						hvm.PlayerShieldHealth = wieldedOffhandWeapon.HitPoints + "/" + wieldedOffhandWeapon.ModifiedMaxHitPoints;
+						_playerStatusVM.PlayerShieldHealth = wieldedOffhandWeapon.HitPoints + "/" + wieldedOffhandWeapon.ModifiedMaxHitPoints;
 					}
 					else
 					{
-						hvm.PlayerShieldHealth = "";
+						_playerStatusVM.PlayerShieldHealth = "";
 					}
 					// 每 0.5 秒刷新一次
-					updateHealthDisplay = MissionTime.SecondsFromNow(0.5f);
+					_nextRefreshTime = MissionTime.SecondsFromNow(0.5f);
 				}
 			}
 			else
 			{
 				// 玩家未出场或已阵亡：隐藏面板
-				updateHealthDisplay = MissionTime.Zero;
-				hvm.ShowBar = false;
+				_nextRefreshTime = MissionTime.Zero;
+				_playerStatusVM.ShowPanel = false;
 			}
 		}
 		catch (Exception)

@@ -12,39 +12,39 @@ public class PlayerStatusVM : ViewModel
 	/// <summary>
 	/// 面板显隐的存储字段，默认显示。
 	/// </summary>
-	private bool showBar = true;
+	private bool _showPanel = true;
 
 	/// <summary>
 	/// 血量文本的存储字段。
 	/// </summary>
-	private string playerHealth = "";
+	private string _playerHealthText = "";
 
 	/// <summary>
 	/// 坐骑血量文本的存储字段。
 	/// </summary>
-	private string playerMountHealth = "";
+	private string _playerMountHealth = "";
 
 	/// <summary>
 	/// 盾牌耐久文本的存储字段。
 	/// </summary>
-	private string playerShieldHealth = "";
+	private string _playerShieldHealth = "";
 
 	/// <summary>
-	/// 面板是否显示，绑定 XML 的 @ShowBar；值变化时才通知界面刷新。
+	/// 面板是否显示，绑定 XML 的 @ShowPanel；值变化时才通知界面刷新。
 	/// </summary>
 	[DataSourceProperty]
-	public bool ShowBar
+	public bool ShowPanel
 	{
 		get
 		{
-			return showBar;
+			return _showPanel;
 		}
 		set
 		{
-			if (showBar != value)
+			if (_showPanel != value)
 			{
-				showBar = value;
-				OnPropertyChangedWithValue(value, "ShowBar");
+				_showPanel = value;
+				OnPropertyChangedWithValue(value, "ShowPanel");
 			}
 		}
 	}
@@ -57,13 +57,13 @@ public class PlayerStatusVM : ViewModel
 	{
 		get
 		{
-			return playerHealth;
+			return _playerHealthText;
 		}
 		set
 		{
-			if (playerHealth != value)
+			if (_playerHealthText != value)
 			{
-				playerHealth = value;
+				_playerHealthText = value;
 				OnPropertyChangedWithValue<string>(value, "PlayerHealthText");
 			}
 		}
@@ -77,13 +77,13 @@ public class PlayerStatusVM : ViewModel
 	{
 		get
 		{
-			return playerMountHealth;
+			return _playerMountHealth;
 		}
 		set
 		{
-			if (playerMountHealth != value)
+			if (_playerMountHealth != value)
 			{
-				playerMountHealth = value;
+				_playerMountHealth = value;
 				OnPropertyChangedWithValue<string>(value, "PlayerMountHealth");
 			}
 		}
@@ -97,13 +97,13 @@ public class PlayerStatusVM : ViewModel
 	{
 		get
 		{
-			return playerShieldHealth;
+			return _playerShieldHealth;
 		}
 		set
 		{
-			if (playerShieldHealth != value)
+			if (_playerShieldHealth != value)
 			{
-				playerShieldHealth = value;
+				_playerShieldHealth = value;
 				OnPropertyChangedWithValue<string>(value, "PlayerShieldHealth");
 			}
 		}
@@ -115,10 +115,10 @@ public class PlayerStatusVM : ViewModel
 	public PlayerStatusVM()
 	{
 		// 构造即建层并挂到顶层屏幕；图层引用未保存，无法主动移除
-		GauntletLayer val = new GauntletLayer("GauntletLayer", 1, true);
-		val.LoadMovie("PlayerStatusDisplay", this);
-		ScreenManager.TopScreen.AddLayer(val);
+		GauntletLayer layer = new GauntletLayer("GauntletLayer", 1, true);
+		layer.LoadMovie("PlayerStatusDisplay", this);
+		ScreenManager.TopScreen.AddLayer(layer);
 		// 抢键盘焦点
-		ScreenManager.TrySetFocus(val);
+		ScreenManager.TrySetFocus(layer);
 	}
 }

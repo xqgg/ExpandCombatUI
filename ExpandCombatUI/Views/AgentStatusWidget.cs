@@ -25,7 +25,7 @@ internal class AgentStatusWidget : ListPanel
     /// <summary>
     /// 显示单位名字的文本控件。
     /// </summary>
-    private TextWidget _agentTargetName;
+    private TextWidget _nameText;
 
     /// <summary>
     /// 盾牌耐久条控件。
@@ -40,7 +40,7 @@ internal class AgentStatusWidget : ListPanel
     /// <summary>
     /// 血条上的血量数值文本控件。
     /// </summary>
-    private TextWidget _healthTextBar;
+    private TextWidget _healthText;
 
     /// <summary>
     /// 坐骑血条控件。
@@ -80,45 +80,45 @@ internal class AgentStatusWidget : ListPanel
         {
             return;
         }
-        _agentTargetName = (TextWidget)FindChild("AgentTargetNameBar", false);
+        _nameText = (TextWidget)FindChild("AgentNameText", false);
         _shieldBar = (FillBar)FindChild("AgentShieldHealthBar", false);
         _healthBar = (FillBar)FindChild("AgentHealthBar", true);
-        _healthTextBar = (TextWidget)FindChild("AgentHealthTextBar", true);
+        _healthText = (TextWidget)FindChild("AgentHealthText", true);
         _mountBar = (FillBar)FindChild("AgentMountHealthBar", false);
         // 英雄名字字号 14，小兵 9
         int fontSize = (_agent.IsHero ? 14 : 9);
-        _agentTargetName.Brush.FontSize = fontSize;
-        uint num = 0u;
+        _nameText.Brush.FontSize = fontSize;
+        uint healthColorValue = 0u;
         if (_agent.Team.IsPlayerAlly)
         {
-            num = ((!_agent.Team.IsPlayerTeam) ? 4284582646u : 4281440527u);
+            healthColorValue = ((!_agent.Team.IsPlayerTeam) ? 4284582646u : 4281440527u);
         }
         else
         {
-            num = 4288034344u;
+            healthColorValue = 4288034344u;
         }
-        Color val = Color.FromUint(num);
+        Color healthColor = Color.FromUint(healthColorValue);
         // 自己/队友/敌军三种主色，再派生空血条底色（低饱和）
-        _healthBar.Brush.GetLayer("ChangeFill").Color = val;
-        Vec3 val2 = MBMath.RGBtoHSB(val);
-        val = MBMath.HSBtoRGB(val2.x, val2.y * 0.3f, val2.z, val.Alpha);
-        _healthBar.Brush.GetLayer("EmptyFill").Color = val;
-        uint num2 = 0u;
+        _healthBar.Brush.GetLayer("ChangeFill").Color = healthColor;
+        Vec3 healthHsb = MBMath.RGBtoHSB(healthColor);
+        healthColor = MBMath.HSBtoRGB(healthHsb.x, healthHsb.y * 0.3f, healthHsb.z, healthColor.Alpha);
+        _healthBar.Brush.GetLayer("EmptyFill").Color = healthColor;
+        uint nameColorValue = 0u;
         if (_agent.Team.IsPlayerAlly)
         {
             if (!_agent.Team.IsPlayerTeam)
             {
-                num2 = 4284591081u;
+                nameColorValue = 4284591081u;
             }
         }
         else
         {
-            num2 = 4291576885u;
+            nameColorValue = 4291576885u;
         }
         // 名字颜色：队友与敌军分别取色；自己不改默认
-        if (num2 != 0)
+        if (nameColorValue != 0)
         {
-            _agentTargetName.Brush.DefaultStyle.FontColor = Color.FromUint(num2);
+            _nameText.Brush.DefaultStyle.FontColor = Color.FromUint(nameColorValue);
         }
     }
 
@@ -141,23 +141,23 @@ internal class AgentStatusWidget : ListPanel
         try
         {
             // 血条宽高按 1/距离 缩放（固定常量 1000/100）
-            float num = 1f / AgentVM.Distance;
-            _healthBar.ScaledSuggestedWidth = 1000f * num;
-            _healthBar.ScaledSuggestedHeight = 100f * num;
+            float scale = 1f / AgentVM.Distance;
+            _healthBar.ScaledSuggestedWidth = 1000f * scale;
+            _healthBar.ScaledSuggestedHeight = 100f * scale;
             // 30 米外只留血条，隐藏名字/盾条/马条
             if (AgentVM.Distance > 30f)
             {
-                TextWidget healthTextBar = _healthTextBar;
+                TextWidget healthText = _healthText;
                 FillBar mountBar = _mountBar;
-                bool flag = (_shieldBar.IsHidden = true);
-                bool isHidden = (mountBar.IsHidden = flag);
-                healthTextBar.IsHidden = isHidden;
+                bool isHidden = (_shieldBar.IsHidden = true);
+                mountBar.IsHidden = isHidden;
+                healthText.IsHidden = isHidden;
             }
             else
             {
-                _healthTextBar.Show();
-                _healthTextBar.ScaledSuggestedWidth = _healthBar.ScaledSuggestedWidth;
-                _healthTextBar.ScaledSuggestedHeight = _healthBar.ScaledSuggestedHeight;
+                _healthText.Show();
+                _healthText.ScaledSuggestedWidth = _healthBar.ScaledSuggestedWidth;
+                _healthText.ScaledSuggestedHeight = _healthBar.ScaledSuggestedHeight;
                 if (AgentVM.HasMount)
                 {
                     _mountBar.ScaledSuggestedWidth = _healthBar.ScaledSuggestedWidth;
@@ -174,9 +174,9 @@ internal class AgentStatusWidget : ListPanel
             // 有名字时以名字宽度居中，否则以血条宽度居中；贴上屏幕坐标
             if (AgentVM.HasTargetName)
             {
-                _agentTargetName.ScaledSuggestedWidth = 1000f * (1f + (1f - num));
-                ScaledPositionXOffset = AgentVM.ScreenXPosition - _agentTargetName.ScaledSuggestedWidth * 0.5f;
-                ScaledPositionYOffset = AgentVM.ScreenYPosition - _agentTargetName.ScaledSuggestedHeight;
+                _nameText.ScaledSuggestedWidth = 1000f * (1f + (1f - scale));
+                ScaledPositionXOffset = AgentVM.ScreenXPosition - _nameText.ScaledSuggestedWidth * 0.5f;
+                ScaledPositionYOffset = AgentVM.ScreenYPosition - _nameText.ScaledSuggestedHeight;
             }
             else
             {
