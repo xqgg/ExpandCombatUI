@@ -18,7 +18,9 @@ public class SubModule : MBSubModuleBase
     public override void OnMissionBehaviorInitialize(Mission mission)
     {
         base.OnMissionBehaviorInitialize(mission);
-        // 只处理普通战斗（Combat=0），排除竞技场(1)与无战斗(2)场景
+        // MissionCombatType：Combat=0（普通战斗、竞技大赛等），ArenaCombat=1，NoCombat=2（无战斗场景）。
+        // 注意：实测竞技大赛任务进来时 CombatType 是 Combat(0) 而不是 ArenaCombat(1)，枚举里的 ArenaCombat 在托管游戏代码中基本没被使用，
+        // 因此这里 <= 0 并没有排除竞技大赛，只跳过了无战斗场景。
         if ((int)mission.CombatType <= 0)
         {
             // 命中目标状态面板（事件驱动）
@@ -27,7 +29,8 @@ public class SubModule : MBSubModuleBase
             mission.AddMissionBehavior(new PlayerStatusLogic());
             // 头顶单位血条：MissionView 带界面层，用工厂创建并绑定到本场战斗
             mission.AddMissionBehavior(ViewCreatorManager.CreateMissionView<UnitStatusMissionView>(false, mission, Array.Empty<object>()));
-            // 锦标赛或带离开逻辑的任务场景不显示顶部兵力
+            // 顶部兵力统计的是攻击方与防守方人数，竞技大赛（TournamentBehavior，CombatType 为 0）和带离开逻辑的任务
+            // （BasicLeaveMissionLogic）里没有攻防概念，所以真正排除竞技大赛的只有这一项；血条、玩家状态、目标状态仍正常显示
             if (!mission.HasMissionBehavior<TournamentBehavior>() && !mission.HasMissionBehavior<BasicLeaveMissionLogic>())
             {
                 mission.AddMissionBehavior(new BattleInfoLogic());
