@@ -1,9 +1,9 @@
 <Solution>
-  <Configurations>
-    <Platform Name="Any CPU" />
-    <Platform Name="x64" />
-  </Configurations>
-  <Project Path="ExpandCombatUI.csproj" Id="7660d36a-38d4-46ce-ab0a-ab4e16d5d12d">
-    <Platform Solution="*|x64" Project="x64" />
-  </Project>
+    <Configurations>
+        <Platform Name="Any CPU" />
+        <Platform Name="x64" />
+    </Configurations>
+    <Project Path="ExpandCombatUI.csproj" Id="7660d36a-38d4-46ce-ab0a-ab4e16d5d12d">
+        <Platform Solution="*|x64" Project="x64" />
+    </Project>
 </Solution>

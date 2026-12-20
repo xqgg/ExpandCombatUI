@@ -1,60 +1,60 @@
 <Brushes>
-  <Brush Name="TargetName" Font="Galahad" >
-    <Layers>
-    </Layers>
-    <Styles>
-      <Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="18" />
-    </Styles>
-  </Brush>
-	<Brush Name="TargetHealthText" Font="Galahad" >
-		<Layers>
-		</Layers>
-		<Styles>
-			<Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="16" />
-		</Styles>
-	</Brush>
+    <Brush Name="TargetName" Font="Galahad" >
+        <Layers>
+        </Layers>
+        <Styles>
+            <Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="18" />
+        </Styles>
+    </Brush>
+    <Brush Name="TargetHealthText" Font="Galahad" >
+        <Layers>
+        </Layers>
+        <Styles>
+            <Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="16" />
+        </Styles>
+    </Brush>
 
-	<Brush Name="TargetArmorText" Font="Galahad" >
-		<Layers>
-		</Layers>
-		<Styles>
-			<Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="12" />
-		</Styles>
-	</Brush>
+    <Brush Name="TargetArmorText" Font="Galahad" >
+        <Layers>
+        </Layers>
+        <Styles>
+            <Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="12" />
+        </Styles>
+    </Brush>
 
-	<Brush Name="TargetHealthBarBrush">
-    <Layers>
-      <BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#404040FF" />
-      <BrushLayer Name="DefaultFill"  Sprite="mission_health_bar_fill_9" Color="#FFFFFFFF" />
-      <BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#FFAAAAFF" />
-    </Layers>
-    <Styles>
-      <Style Name="Default">
-      </Style>
-    </Styles>
-  </Brush>
+    <Brush Name="TargetHealthBarBrush">
+        <Layers>
+            <BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#404040FF" />
+            <BrushLayer Name="DefaultFill"  Sprite="mission_health_bar_fill_9" Color="#FFFFFFFF" />
+            <BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#FFAAAAFF" />
+        </Layers>
+        <Styles>
+            <Style Name="Default">
+            </Style>
+        </Styles>
+    </Brush>
 
-	<Brush Name="TargetShieldHealthBarBrush">
-		<Layers>
-			<BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#404040FF" />
-			<BrushLayer Name="DefaultFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#986927FF" />
-			<BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#FFAAAAFF" />
-		</Layers>
-		<Styles>
-			<Style Name="Default">
-			</Style>
-		</Styles>
-	</Brush>
+    <Brush Name="TargetShieldHealthBarBrush">
+        <Layers>
+            <BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#404040FF" />
+            <BrushLayer Name="DefaultFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#986927FF" />
+            <BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#FFAAAAFF" />
+        </Layers>
+        <Styles>
+            <Style Name="Default">
+            </Style>
+        </Styles>
+    </Brush>
 
-	<Brush Name="TargetMountHealthBarBrush">
-		<Layers>
-			<BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#404040FF" />
-			<BrushLayer Name="DefaultFill"  Sprite="BlankWhiteSquare" ColorFactor="1" Color="#854874FF" />
-			<BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#FF854874" />
-		</Layers>
-		<Styles>
-			<Style Name="Default">
-			</Style>
-		</Styles>
-	</Brush>
+    <Brush Name="TargetMountHealthBarBrush">
+        <Layers>
+            <BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#404040FF" />
+            <BrushLayer Name="DefaultFill"  Sprite="BlankWhiteSquare" ColorFactor="1" Color="#854874FF" />
+            <BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#FF854874" />
+        </Layers>
+        <Styles>
+            <Style Name="Default">
+            </Style>
+        </Styles>
+    </Brush>
 </Brushes>
