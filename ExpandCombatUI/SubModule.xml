@@ -1,0 +1,27 @@
+ <Module>
+     <Name value="ExpandCombatUI"/>
+     <Id value="ExpandCombatUI"/>
+     <Version value="v1.8.0"/>
+     <SingleplayerModule value="true"/>
+     <MultiplayerModule value="false"/>
+     <DependedModules>
+		 <DependedModule Id="StoryMode" />
+		 <DependedModule Id="Bannerlord.MBOptionScreen"/>
+         <DependedModule Id="Native"/>
+         <DependedModule Id="SandBoxCore"/>
+         <DependedModule Id="Sandbox"/>
+         <DependedModule Id="CustomBattle"/>
+     </DependedModules>
+     <SubModules>
+         <SubModule>
+             <Name value="MyMod"/>
+             <DLLName value="ExpandCombatUI.dll"/>
+             <SubModuleClassType value="ExpandCombatUI.SubModule"/>
+             <Tags>
+                 <Tag key="DedicatedServerType" value="none" />
+                 <Tag key="IsNoRenderModeElement" value="false" />
+             </Tags>
+         </SubModule>
+     </SubModules>
+     <Xmls/>
+ </Module>

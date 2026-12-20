@@ -1,0 +1,9 @@
+<Brushes>
+  <Brush Name="BattleInfoText" Font="Galahad" >
+    <Layers>
+    </Layers>
+    <Styles>
+      <Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="12" />
+    </Styles>
+  </Brush>
+</Brushes>

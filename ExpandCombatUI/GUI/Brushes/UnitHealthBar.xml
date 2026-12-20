@@ -1,0 +1,56 @@
+<Brushes>
+	<!--单位 目标名字颜色-->
+	<Brush Name="AgentTargetName" Font="Galahad" >
+		<Layers>
+		</Layers>
+		<Styles>
+			<Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="14" />
+		</Styles>
+	</Brush>
+	<!--单位 单位健康文本显示-->
+	<Brush Name="AgentHealthTextName" Font="Galahad" >
+		<Layers>
+		</Layers>
+		<Styles>
+			<Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="9" />
+		</Styles>
+	</Brush>
+	<!--单位 健康值颜色-->
+  <Brush Name="AgentHealthBarBrush">
+    <Layers>
+      <BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#404040FF" />
+	  <BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#FFAAAAFF" />
+      <BrushLayer Name="DefaultFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#FF2222FF" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+      </Style>
+    </Styles>
+  </Brush>
+
+	<!--单位 盾值颜色-->
+	<Brush Name="AgentShieldHealthBarBrush">
+		<Layers>
+			<BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#AF9E7DFA" />
+			<BrushLayer Name="DefaultFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#986927FF" />
+			<BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#986927FF" />
+		</Layers>
+		<Styles>
+			<Style Name="Default">
+			</Style>
+		</Styles>
+	</Brush>
+	<!--单位 马健康值颜色-->
+	<Brush Name="AgentMountHealthBarBrush">
+		<Layers>
+			<BrushLayer Name="EmptyFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#8D8D8EFF" />
+			<BrushLayer Name="DefaultFill"  Sprite="BlankWhiteSquare" ColorFactor="1" Color="#535253FF" />
+			<BrushLayer Name="ChangeFill" Sprite="BlankWhiteSquare" ColorFactor="1" Color="#535253FF" />
+		</Layers>
+		<Styles>
+			<Style Name="Default">
+			</Style>
+		</Styles>
+	</Brush>
+	
+</Brushes>

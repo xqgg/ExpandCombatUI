@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<base xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" type="string">
+	<tags>
+		<tag language="简体中文" />
+	</tags>
+	<strings>
+		<string id="excmb_ModName" text="扩展战斗界面"/>
+
+		<string id="excmb_IsTargetEnemyStatusBars_Name" text="显示目标单位状态"/>
+		<string id="excmb_IsTargetEnemyStatusBars_Desc" text="开/关显示目标单位状态,攻击后显示目标的基础信息."/>
+
+		<string id="excmb_IsTargetEnemyArmorStatusBars_Name" text="显示目标单位护甲状态"/>
+		<string id="excmb_IsTargetEnemyArmorStatusBars_Desc" text="开/关显示目标单位护甲状态."/>
+		
+		<string id="excmb_IsAllyHealthBars_Name" text="显示玩家部队血条"/>
+		<string id="excmb_IsAllyHealthBars_Desc" text="开/关显示玩家部队血条,切换后下次生效!"/>
+
+		<string id="excmb_IsEnemyHealthBars_Name" text="显示敌方部队血条"/>
+		<string id="excmb_IsEnemyHealthBars_Desc" text="开/关显示敌方部队血条,切换后下次生效!"/>
+
+		<string id="excmb_IsHeroHealthBars_Name" text="显示英雄血条"/>
+		<string id="excmb_IsHeroHealthBars_Desc" text="开/关显示英雄血条,切换后下次生效!"/>
+
+		
+		<string id="excmb_HealthBarsDistance_Name" text="血条可见距离"/>
+		<string id="excmb_HealthBarsDistance_Desc" text="设置可见血条的范围距离"/>
+
+		<string id="excmb_IsHeroShowName_Name" text="显示部队英雄名称"/>
+		<string id="excmb_IsHeroShowName_Desc" text="开/关显示部队英雄名称,切换后下次生效!"/>
+
+		<string id="excmb_IsUnitShowName_Name" text="显示部队名称"/>
+		<string id="excmb_IsUnitShowName_Desc" text="开/关显示部队名称,切换后下次生效!"/>
+
+		<string id="excmb_IsHotkeyToggleDisplay_Name" text="热键[H]开关显示部队血量"/>
+		<string id="excmb_IsHotkeyToggleDisplay_Desc" text="是否以热键[H]开/关显示部队血量,如果和其它MOD有冲突可关闭!"/>
+
+		<string id="excmb_IsPlayerBannerDisplay_Name" text="显示我方部队旗帜"/>
+		<string id="excmb_IsPlayerBannerDisplay_Desc" text="开/关显示部队我方部队旗帜,切换后下次生效!"/>
+
+		<string id="excmb_IsDisplayBattleInfo_Name" text="显示顶部战斗信息"/>
+		<string id="excmb_IsDisplayBattleInfo_Desc" text="开/关显示顶部战斗信息!"/>
+		
+
+		<string id="excmb_Default" text="默认"/>
+		<string id="excmb_UnitInfo" text="队伍状态信息"/>
+		<string id="excmb_TargetEnemyStatus" text="击中目标状态"/>
+		
+		
+		<string id="AllArmor" text="总防"/>
+		
+	</strings>
+</base>

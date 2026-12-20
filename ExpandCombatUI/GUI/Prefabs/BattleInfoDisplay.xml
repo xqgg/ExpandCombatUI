@@ -1,0 +1,9 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent">
+      <Children>
+		  <TextWidget HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="2000" MarginTop="0" PositionXOffset="0" PositionYOffset="20" ClipContents="false" Brush="BattleInfoText" Text="@ShowValue" />
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

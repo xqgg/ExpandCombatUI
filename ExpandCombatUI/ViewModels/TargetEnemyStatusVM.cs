@@ -1,0 +1,310 @@
+using TaleWorlds.Library;
+
+namespace ExpandCombatUI;
+
+/// <summary>
+/// 命中目标状态面板的 VM，对应 TargetStatusDisplay.xml，向界面提供目标名字、护甲、血量、坐骑和盾牌数据。
+/// </summary>
+public class TargetEnemyStatusVM : ViewModel
+{
+	/// <summary>
+	/// 目标名字文本的存储字段。
+	/// </summary>
+	private string targetName = "";
+
+	/// <summary>
+	/// 面板是否显示的存储字段。
+	/// </summary>
+	private bool showTargetStatusBar = false;
+
+	/// <summary>
+	/// 护甲文字信息的存储字段。
+	/// </summary>
+	private string targetArmorText = "";
+
+	/// <summary>
+	/// 目标当前血量的存储字段。
+	/// </summary>
+	private int targetHealth = 100;
+
+	/// <summary>
+	/// 目标最大血量的存储字段。
+	/// </summary>
+	private int targetHealthMax = 100;
+
+	/// <summary>
+	/// 目标坐骑当前血量的存储字段。
+	/// </summary>
+	private int targetMountHealth = 50;
+
+	/// <summary>
+	/// 目标坐骑最大血量的存储字段。
+	/// </summary>
+	private int targetMountHealthMax = 100;
+
+	/// <summary>
+	/// 目标盾牌当前耐久的存储字段。
+	/// </summary>
+	private int targetShieldHealth = 50;
+
+	/// <summary>
+	/// 盾牌条是否显示的存储字段。
+	/// </summary>
+	private bool showTargetShieldBar = false;
+
+	/// <summary>
+	/// 目标盾牌最大耐久的存储字段。
+	/// </summary>
+	private int targetShieldHealthMax = 100;
+
+	/// <summary>
+	/// 坐骑条是否显示的存储字段。
+	/// </summary>
+	private bool showTargetMountBar = false;
+
+	/// <summary>
+	/// 护甲信息是否显示的存储字段。
+	/// </summary>
+	private bool showTargetArmorBar = true;
+
+	/// <summary>
+	/// 目标名字文本（普通兵带兵种等级前缀），绑定 XML 的 @TargetName。
+	/// </summary>
+	[DataSourceProperty]
+	public string TargetName
+	{
+		get
+		{
+			return targetName;
+		}
+		set
+		{
+			if (targetName != value)
+			{
+				targetName = value;
+				OnPropertyChanged("TargetName");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 血量的括号文本“（当前/上限）”，计算属性，没有单独的存储字段。
+	/// </summary>
+	public string TargetHealthText => $" ({targetHealth}/{targetHealthMax})";
+
+	/// <summary>
+	/// 整个目标状态面板是否显示，绑定 XML 的 @ShowTargetStatusBar。
+	/// </summary>
+	[DataSourceProperty]
+	public bool ShowTargetStatusBar
+	{
+		get
+		{
+			return showTargetStatusBar;
+		}
+		set
+		{
+			if (showTargetStatusBar != value)
+			{
+				showTargetStatusBar = value;
+				OnPropertyChanged("ShowTargetStatusBar");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 护甲文字信息，绑定 XML 的 @TargetArmorText；每次赋值都会通知界面，没有比较旧值。
+	/// </summary>
+	[DataSourceProperty]
+	public string TargetArmorText
+	{
+		get
+		{
+			return targetArmorText;
+		}
+		set
+		{
+			targetArmorText = value;
+			OnPropertyChanged("TargetArmorText");
+		}
+	}
+
+	/// <summary>
+	/// 目标当前血量，绑定 XML 的血条；变化时同时通知派生文本 TargetHealthText。
+	/// </summary>
+	[DataSourceProperty]
+	public int TargetHealth
+	{
+		get
+		{
+			return targetHealth;
+		}
+		set
+		{
+			if (targetHealth != value)
+			{
+				targetHealth = value;
+				OnPropertyChanged("TargetHealth");
+				OnPropertyChanged("TargetHealthText");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 目标最大血量，绑定 XML 的血条上限；变化时同时通知派生文本 TargetHealthText。
+	/// </summary>
+	[DataSourceProperty]
+	public int TargetHealthMax
+	{
+		get
+		{
+			return targetHealthMax;
+		}
+		set
+		{
+			if (targetHealthMax != value)
+			{
+				targetHealthMax = value;
+				OnPropertyChanged("TargetHealthMax");
+				OnPropertyChanged("TargetHealthText");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 目标坐骑当前血量，绑定 XML 的坐骑血条。
+	/// </summary>
+	[DataSourceProperty]
+	public int TargetMountHealth
+	{
+		get
+		{
+			return targetMountHealth;
+		}
+		set
+		{
+			if (targetMountHealth != value)
+			{
+				targetMountHealth = value;
+				OnPropertyChanged("TargetMountHealth");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 目标坐骑最大血量，绑定 XML 的坐骑血条上限。
+	/// </summary>
+	[DataSourceProperty]
+	public int TargetMountHealthMax
+	{
+		get
+		{
+			return targetMountHealthMax;
+		}
+		set
+		{
+			if (targetMountHealthMax != value)
+			{
+				targetMountHealthMax = value;
+				OnPropertyChanged("TargetMountHealthMax");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 目标盾牌当前耐久，绑定 XML 的盾牌条；每次赋值都会通知界面。
+	/// </summary>
+	[DataSourceProperty]
+	public int TargetShieldHealth
+	{
+		get
+		{
+			return targetShieldHealth;
+		}
+		set
+		{
+			targetShieldHealth = value;
+			OnPropertyChanged("TargetShieldHealth");
+		}
+	}
+
+	/// <summary>
+	/// 目标盾牌最大耐久，绑定 XML 的盾牌条上限。
+	/// </summary>
+	[DataSourceProperty]
+	public int TargetShieldHealthMax
+	{
+		get
+		{
+			return targetShieldHealthMax;
+		}
+		set
+		{
+			if (targetShieldHealthMax != value)
+			{
+				targetShieldHealthMax = value;
+				OnPropertyChanged("TargetShieldHealthMax");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 盾牌条是否显示，绑定 XML 的盾牌条可见性。
+	/// </summary>
+	[DataSourceProperty]
+	public bool ShowTargetShieldBar
+	{
+		get
+		{
+			return showTargetShieldBar;
+		}
+		set
+		{
+			if (showTargetShieldBar != value)
+			{
+				showTargetShieldBar = value;
+				OnPropertyChanged("ShowTargetShieldBar");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 坐骑条是否显示，绑定 XML 的坐骑条可见性。
+	/// </summary>
+	[DataSourceProperty]
+	public bool ShowTargetMountBar
+	{
+		get
+		{
+			return showTargetMountBar;
+		}
+		set
+		{
+			if (showTargetMountBar != value)
+			{
+				showTargetMountBar = value;
+				OnPropertyChanged("ShowTargetMountBar");
+			}
+		}
+	}
+
+	/// <summary>
+	/// 护甲信息是否显示，绑定 XML 的 @ShowTargetArmorBar；由逻辑层每帧同步 MCM 设置项。
+	/// </summary>
+	[DataSourceProperty]
+	public bool ShowTargetArmorBar
+	{
+		get
+		{
+			return showTargetArmorBar;
+		}
+		set
+		{
+			if (showTargetArmorBar != value)
+			{
+				showTargetArmorBar = value;
+				OnPropertyChanged("ShowTargetArmorBar");
+			}
+		}
+	}
+}

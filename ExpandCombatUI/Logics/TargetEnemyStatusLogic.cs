@@ -1,0 +1,209 @@
+using System;
+using MCM.Abstractions.Base.Global;
+using TaleWorlds.Core;
+using TaleWorlds.Engine.GauntletUI;
+using TaleWorlds.Library;
+using TaleWorlds.Localization;
+using TaleWorlds.MountAndBlade;
+using TaleWorlds.ScreenSystem;
+
+namespace ExpandCombatUI;
+
+/// <summary>
+/// 命中目标状态逻辑：玩家本人或坐骑命中敌人后在屏幕上显示该敌人的状态面板，
+/// 命中后保留 10 秒，目标阵亡后保留 3 秒，期间每秒刷新一次数据。
+/// </summary>
+public class TargetEnemyStatusLogic : MissionLogic
+{
+	/// <summary>
+	/// 目标状态面板的 VM。
+	/// </summary>
+	private TargetEnemyStatusVM _dataSource;
+
+	/// <summary>
+	/// 面板隐藏的时刻，作为显示倒计时使用。
+	/// </summary>
+	private MissionTime DisplayMissionTime;
+
+	/// <summary>
+	/// 命中敌人后面板保持显示的时长（秒）。
+	/// </summary>
+	private static int DisplayTime = 10;
+
+	/// <summary>
+	/// 目标阵亡后面板保持显示的时长（秒）。
+	/// </summary>
+	private static int DieDisplayTime = 3;
+
+	/// <summary>
+	/// 下次刷新目标数据的时刻，用于每秒刷新一次。
+	/// </summary>
+	private MissionTime targetStatusMissionTime;
+
+	/// <summary>
+	/// 上次计算护甲的目标角色 StringId，用来避免同一角色重复计算护甲。
+	/// </summary>
+	private string armorCharacterObject;
+
+	/// <summary>
+	/// 当前正在追踪显示的目标单位。
+	/// </summary>
+	public Agent PlayerTarget { get; set; }
+
+	/// <summary>
+	/// 每帧调用：同步护甲显示开关；模组开关关闭或原版“隐藏战斗界面”开启时立即清空目标并隐藏面板；
+	/// 否则倒计时结束就清空目标并隐藏面板，目标仍在时每秒刷新一次目标数据。
+	/// </summary>
+	public override void OnMissionTick(float dt)
+	{
+		// 把 MCM 的护甲显示开关同步给 VM，值变化时 VM 会发属性变更通知刷新界面
+		_dataSource.ShowTargetArmorBar = GlobalSettings<MCMSettings>.Instance.IsTargetEnemyArmorStatusBars;
+		// 开关被关闭时立刻隐藏，不等当前显示倒计时走完
+		if (!IsTargetStatusAllowed())
+		{
+			PlayerTarget = null;
+			_dataSource.ShowTargetStatusBar = false;
+			return;
+		}
+		// 倒计时结束：清空目标并隐藏面板
+		if (DisplayMissionTime.IsPast)
+		{
+			PlayerTarget = null;
+			_dataSource.ShowTargetStatusBar = false;
+		}
+		// 目标还在：每秒刷新一次数据
+		else if (PlayerTarget != null && targetStatusMissionTime.IsPast)
+		{
+			UpdateTargetStatus();
+			targetStatusMissionTime = MissionTime.SecondsFromNow(1f);
+		}
+	}
+
+	/// <summary>
+	/// 判断目标状态面板当前是否允许显示：模组开关开启且原版单机选项“隐藏战斗界面”未开启。
+	/// </summary>
+	private static bool IsTargetStatusAllowed()
+	{
+		return GlobalSettings<MCMSettings>.Instance.IsTargetEnemyStatusBars
+			&& ManagedOptions.GetConfig(ManagedOptions.ManagedOptionsType.HideBattleUI) == 0f;
+	}
+
+	/// <summary>
+	/// 战斗开始后调用：创建目标状态 VM 和界面层，加载 TargetStatusDisplay 预制体并挂到顶层屏幕。
+	/// </summary>
+	public override void AfterStart()
+	{
+		_dataSource = new TargetEnemyStatusVM();
+		// 排序 1、不抢焦点
+		GauntletLayer val = new GauntletLayer("GauntletLayer", 1, false);
+		val.LoadMovie("TargetStatusDisplay", _dataSource);
+		ScreenManager.TopScreen.AddLayer(val);
+	}
+
+	/// <summary>
+	/// 单位受击回调：过滤无效参数与关闭显示的设置；把打中坐骑归到骑手；
+	/// 玩家本人或坐骑打中其他单位时切换目标并立即刷新，重复命中当前目标则重置倒计时。
+	/// </summary>
+	public override void OnAgentHit(Agent affectedAgent, Agent affectorAgent, in MissionWeapon affectorWeapon, in Blow blow, in AttackCollisionData attackCollisionData)
+	{
+		base.OnAgentHit(affectedAgent, affectorAgent, in affectorWeapon, in blow, in attackCollisionData);
+		// 参数无效、玩家不在场，或目标面板被模组开关 / 原版“隐藏战斗界面”关闭时跳过
+		if (affectedAgent == null
+            || affectorAgent == null
+            || Agent.Main == null
+            || !IsTargetStatusAllowed())
+		{
+			return;
+		}
+		try
+		{
+			// 打中坐骑也算打中骑手
+			Agent val = (affectedAgent.IsMount ? affectedAgent.RiderAgent : affectedAgent);
+			// 还是当前目标：只重置倒计时
+			if (val == PlayerTarget)
+			{
+				DisplayMissionTime = MissionTime.SecondsFromNow((float)DisplayTime);
+			}
+			// 玩家本人或其坐骑打中别人：切换目标并立刻刷新
+			else if ((affectorAgent == Agent.Main || affectorAgent == Agent.Main.MountAgent) && val.Character != null)
+			{
+				PlayerTarget = val;
+				UpdateTargetStatus();
+				DisplayMissionTime = MissionTime.SecondsFromNow((float)DisplayTime);
+			}
+		}
+		catch (Exception)
+		{
+			// 忽略异常，避免单次命中通知出错打断后续命中处理
+		}
+	}
+
+	/// <summary>
+	/// 单位移除回调：如果被移除的正是当前目标，把面板隐藏倒计时缩短为 3 秒。
+	/// </summary>
+	public override void OnAgentRemoved(Agent affectedAgent, Agent affectorAgent, AgentState agentState, KillingBlow blow)
+	{
+		// 目标阵亡：3 秒后自动隐藏
+		if (PlayerTarget == affectedAgent)
+		{
+			DisplayMissionTime = MissionTime.SecondsFromNow((float)DieDisplayTime);
+		}
+	}
+
+	/// <summary>
+	/// 读取当前目标的护甲、名字、等级、血量、坐骑和盾牌数据写入 VM，并在最后把面板设为显示。
+	/// </summary>
+	private void UpdateTargetStatus()
+	{
+		try
+		{
+			Agent target = PlayerTarget;
+			// 护甲只在换目标时算一次（按角色 ID 判断）
+			if (target.IsHuman && target.Character.StringId != armorCharacterObject)
+			{
+				armorCharacterObject = target.Character.StringId;
+				Equipment spawnEquipment = target.SpawnEquipment;
+				int num = (int)spawnEquipment.GetHeadArmorSum();
+				int num2 = (int)spawnEquipment.GetHumanBodyArmorSum();
+				int num3 = (int)spawnEquipment.GetArmArmorSum();
+				int num4 = (int)spawnEquipment.GetLegArmorSum();
+				int num5 = (int)spawnEquipment.GetHorseArmorSum();
+				int num6 = (int)spawnEquipment.GetHeadArmorSum() + (int)spawnEquipment.GetHumanBodyArmorSum() + (int)spawnEquipment.GetArmArmorSum() + (int)spawnEquipment.GetLegArmorSum();
+				_dataSource.TargetArmorText = string.Format("{0}:{1} {2}:{3} {4}:{5}\n{6}:{7} {8}:{9} {10}:{11}", (object)new TextObject("{=AllArmor}All", null), num6, (object)new TextObject("{=O3dhjtOS}", null), num, (object)new TextObject("{=HkfY3Ds5}", null), num2, (object)new TextObject("{=kx7q8ybD}", null), num3, (object)new TextObject("{=eIws123Z}", null), num4, (object)new TextObject("{=kftE5nvv}", null), num5);
+			}
+			// 普通兵名字前加 T+兵种等级
+			string text = (target.IsHero ? string.Empty : ("T" + target.Character.GetBattleTier() + " "));
+			_dataSource.TargetName = text + target.Name + " (Lv:" + target.Character.Level + ")";
+			_dataSource.TargetHealth = (int)target.Health;
+			_dataSource.TargetHealthMax = (int)target.HealthLimit;
+			// 先写入当前坐骑的血量，再按血量决定坐骑条是否显示
+			if (target.HasMount)
+			{
+				_dataSource.TargetMountHealth = (int)target.MountAgent.Health;
+				_dataSource.TargetMountHealthMax = (int)target.MountAgent.HealthLimit;
+				_dataSource.ShowTargetMountBar = _dataSource.TargetMountHealth > 0;
+			}
+			else
+			{
+				_dataSource.ShowTargetMountBar = false;
+			}
+			MissionWeapon wieldedOffhandWeapon = target.WieldedOffhandWeapon;
+			if (!wieldedOffhandWeapon.IsEmpty && wieldedOffhandWeapon.IsShield())
+			{
+				_dataSource.TargetShieldHealth = wieldedOffhandWeapon.HitPoints;
+				_dataSource.TargetShieldHealthMax = wieldedOffhandWeapon.ModifiedMaxHitPoints;
+				_dataSource.ShowTargetShieldBar = _dataSource.TargetShieldHealth > 0;
+			}
+			else
+			{
+				_dataSource.ShowTargetShieldBar = false;
+			}
+			// 数据填完后再显示面板
+			_dataSource.ShowTargetStatusBar = true;
+		}
+		catch (Exception)
+		{
+			// 忽略异常，避免单次命中通知出错打断后续命中处理
+		}
+	}
+}

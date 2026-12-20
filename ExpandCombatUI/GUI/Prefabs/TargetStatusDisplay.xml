@@ -1,0 +1,26 @@
+<Prefab>
+	<Constants>
+	</Constants>
+	<Window>
+		<Widget  WidthSizePolicy = "StretchToParent" HeightSizePolicy = "StretchToParent" IsVisible="@ShowTargetStatusBar">
+			<Children>
+				<!--名称-->
+				<TextWidget Brush="TargetName"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="500" MarginTop="38"  Text="@TargetName"  />
+				<!--盾牌值-->
+				<FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="8"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="48"  Brush="TargetShieldHealthBarBrush" InitialAmount="@TargetShieldHealth"  MaxAmount="@TargetShieldHealthMax" IsVertical="false" IsVisible="@ShowTargetShieldBar"/>
+				<!--单位健康值-->
+				<FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="20"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="56"  Brush="TargetHealthBarBrush" InitialAmount="@TargetHealth"  MaxAmount="@TargetHealthMax" IsVertical="false" />
+				<Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="56" PositionYOffset="-5" Sprite="HintBG@2x_9"  />
+				<TextWidget Brush="TargetHealthText"  HorizontalAlignment="Center" VerticalAlignment="Top" SuggestedWidth="250" MarginTop="66"  Text="@TargetHealthText" />
+				<!--马健康值-->
+				<FillBar WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="8"   HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="76"  Brush="TargetMountHealthBarBrush" InitialAmount="@TargetMountHealth"  MaxAmount="@TargetMountHealthMax" IsVertical="false" IsVisible="@ShowTargetMountBar"/>
+				<!--目标护甲信息-->
+				<Widget SuggestedWidth="600" HorizontalAlignment="Center" IsVisible="@ShowTargetArmorBar">
+					<Children>
+						<TextWidget Brush="TargetArmorText"  HorizontalAlignment="Left" VerticalAlignment="Top" SuggestedWidth="600" MarginLeft="200" MarginTop="60"  Text="@TargetArmorText" />
+					</Children>
+				</Widget>
+			</Children>
+		</Widget>
+	</Window>
+</Prefab>

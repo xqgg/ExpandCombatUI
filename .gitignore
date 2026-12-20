@@ -1,0 +1,10 @@
+# Visual Studio / IDE 缓存（内外层都不入库）
+.vs/
+*.csproj.user
+
+# 编译产物
+bin/
+obj/
+
+# 发布包（脚本生成，不入库）
+ExpandCombatUI.zip
