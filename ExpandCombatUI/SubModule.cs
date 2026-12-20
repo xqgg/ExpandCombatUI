@@ -41,7 +41,7 @@ public class SubModule : MBSubModuleBase
     protected override void OnBeforeInitialModuleScreenSetAsRoot()
     {
         base.OnBeforeInitialModuleScreenSetAsRoot();
-        // 启动提示；键 excmb_ 在语言包里不存在，中文环境也会显示英文文本
-        InformationManager.DisplayMessage(new InformationMessage(new TextObject("{=excmb_}ExpandCombatUI loaded!", null).ToString(), Colors.Green));
+        // 启动提示；键 excmb_ModLoaded 由 CNs 语言包提供中文，其他语言回退到英文文本
+        InformationManager.DisplayMessage(new InformationMessage(new TextObject("{=excmb_ModLoaded}ExpandCombatUI loaded!", null).ToString(), Colors.Green));
     }
 }

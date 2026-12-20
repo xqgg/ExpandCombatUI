@@ -5,6 +5,7 @@
     </tags>
     <strings>
         <string id="excmb_ModName" text="扩展战斗界面"/>
+        <string id="excmb_ModLoaded" text="扩展战斗界面Mod已加载!"/>
 
         <string id="excmb_IsDisplayTargetStatus_Name" text="显示目标单位状态"/>
         <string id="excmb_IsDisplayTargetStatus_Desc" text="开/关显示目标单位状态,攻击后显示目标的基础信息."/>
