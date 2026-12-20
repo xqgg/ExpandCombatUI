@@ -323,6 +323,11 @@ public class AgentStatusVM : ViewModel
     public float Distance { get; set; }
 
     /// <summary>
+    /// 近距渐隐透明度（0~1），由 UnitStatusVM 每帧写入；1 为完全显示，0 为完全透明。
+    /// </summary>
+    public float Alpha { get; set; } = 1f;
+
+    /// <summary>
     /// 对应的战斗单位，供 AgentStatusWidget 直接读取，不走界面绑定；只读，赋值只在 VM 内部进行。
     /// </summary>
     public Agent Agent => _agent;

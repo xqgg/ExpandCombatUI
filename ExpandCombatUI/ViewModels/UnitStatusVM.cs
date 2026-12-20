@@ -1,4 +1,5 @@
 using MCM.Abstractions.Base.Global;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TaleWorlds.Engine;
@@ -40,9 +41,14 @@ public class UnitStatusVM : ViewModel
     private bool _keyToggledHide = false;
 
     /// <summary>
-    /// 下次刷新血条位置与可见性的时刻，用于把刷新限制在每 20 毫秒一次。
+    /// 近距离渐隐的隐藏距离（米）：小于等于该距离时完全透明并隐藏，与原版单位徽章一致。
     /// </summary>
-    private MissionTime _tickMissionTime;
+    private const float NearFadeHideDistance = 1.5f;
+
+    /// <summary>
+    /// 近距离渐隐的结束距离（米）：达到该距离时完全显示。
+    /// </summary>
+    private const float NearFadeFullDistance = 8f;
 
     /// <summary>
     /// 列表型数据源属性，对应 XML 的 DataSource="{AgentStatus}"，界面为列表中的每个单位生成一套血条控件。
@@ -62,7 +68,7 @@ public class UnitStatusVM : ViewModel
     }
 
     /// <summary>
-    /// 由视图每帧调用：处理 H 键总开关，并每 20 毫秒刷新一次所有血条的位置与可见性。
+    /// 由视图每帧调用：处理 H 键总开关，并每帧刷新所有血条的位置与可见性，保证与当前帧相机同步。
     /// </summary>
     public void Tick()
     {
@@ -71,13 +77,8 @@ public class UnitStatusVM : ViewModel
         {
             _keyToggledHide = !_keyToggledHide;
         }
-        // 每 20ms 刷新一次位置与可见性
-        if (_tickMissionTime.IsPast)
-        {
-            // 刷新内容见 RefreshAgentStatus
-            RefreshAgentStatus();
-            _tickMissionTime = MissionTime.MillisecondsFromNow(20f);
-        }
+        // 每帧刷新一次位置与可见性（不再做 20ms 节流，避免与渲染帧率不同步导致拖影）
+        RefreshAgentStatus();
     }
 
     /// <summary>
@@ -108,7 +109,11 @@ public class UnitStatusVM : ViewModel
                 agentStatusVM.IsHidden = true;
                 continue;
             }
-            Vec3 position = agent.Position;
+            // 屏幕定位锚点：用眼睛骨骼位置，跟随人物实际动作（蹲伏、挥砍、上下马等）；比脚底逻辑坐标 + 固定高度更贴合模型
+            Vec3 position = agent.GetEyeGlobalPosition();
+            // 略高于头顶，避免与人物模型重叠
+            position.z += 0.5f;
+            // Distance 用于血条缩放与 MCM 距离过滤，仍以屏幕锚点为准
             agentStatusVM.Distance = position.Distance(_camera.Position);
             // 超过 MCM 设置的距离就隐藏
             if (agentStatusVM.Distance > (float)GlobalSettings<MCMSettings>.Instance.HealthBarsDistance)
@@ -116,8 +121,18 @@ public class UnitStatusVM : ViewModel
                 agentStatusVM.IsHidden = true;
                 continue;
             }
-            // 抬高到头顶：骑乘 3.2m，步战 2.2m
-            position.z += (agent.HasMount ? 3.2f : 2.2f);
+            // 渐隐距离与本体阵营徽章（MissionAgentLabelView.SetBannerHighlightVisibility）一致：
+            // 取脚底 + 2m 到相机的距离，不用屏幕锚点，否则头部高度差会让渐隐时机与徽章不同步
+            Vec3 labelPosition = agent.Position;
+            labelPosition.z += 2f;
+            float labelDistance = labelPosition.Distance(_camera.Position);
+            // 1.5 米内完全透明并隐藏，1.5~8 米线性渐显（原版为严格小于）
+            if (labelDistance < NearFadeHideDistance)
+            {
+                agentStatusVM.IsHidden = true;
+                continue;
+            }
+            agentStatusVM.Alpha = Math.Min(1f, (labelDistance - NearFadeHideDistance) / (NearFadeFullDistance - NearFadeHideDistance));
             float screenXPosition = 0f;
             float screenYPosition = 0f;
             float depth = 0f;

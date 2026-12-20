@@ -48,6 +48,21 @@ internal class AgentStatusWidget : ListPanel
     private FillBar _mountBar;
 
     /// <summary>
+    /// 上一次实际写入控件的血条宽度，用于避免距离微小变化时每帧触发界面重排。
+    /// </summary>
+    private float _lastBarWidth = -1f;
+
+    /// <summary>
+    /// 上一次实际写入控件的血条高度，与 _lastBarWidth 同步更新。
+    /// </summary>
+    private float _lastBarHeight = -1f;
+
+    /// <summary>
+    /// 上一次实际写入控件的名字文本宽度，用于避免每帧触发界面重排。
+    /// </summary>
+    private float _lastNameWidth = -1f;
+
+    /// <summary>
     /// 由 XML 模板传入的血条 VM；赋值时同步取出它对应的战斗单位。
     /// </summary>
     public AgentStatusVM AgentVM
@@ -140,47 +155,67 @@ internal class AgentStatusWidget : ListPanel
         }
         try
         {
-            // 血条宽高按 1/距离 缩放（固定常量 1000/100）
+            // 应用近距渐隐透明度：必须用 SetAlpha 而不是只写 AlphaFactor——
+            // 血条填充与文字走 brush 渲染（读 Brush.GlobalAlphaFactor），只有 sprite 才读 Widget.AlphaFactor；
+            // SetAlpha 两条路径都会设置，且需逐个控件调用（不会自动传播到子控件）
+            float alpha = AgentVM.Alpha;
+            _nameText.SetAlpha(alpha);
+            _shieldBar.SetAlpha(alpha);
+            _healthBar.SetAlpha(alpha);
+            _healthText.SetAlpha(alpha);
+            _mountBar.SetAlpha(alpha);
+            // 血条宽高按 1/距离 透视缩放（固定世界尺寸：常量 1000/100），与原版 3D 徽章一样由距离决定屏幕大小
             float scale = 1f / AgentVM.Distance;
-            _healthBar.ScaledSuggestedWidth = 1000f * scale;
-            _healthBar.ScaledSuggestedHeight = 100f * scale;
+            float barWidth = 1000f * scale;
+            float barHeight = 100f * scale;
+            // 距离变化不足半个像素时沿用上次尺寸，避免每帧都触发 Gauntlet 布局重算
+            if (Math.Abs(barWidth - _lastBarWidth) > 0.5f)
+            {
+                _lastBarWidth = barWidth;
+                _lastBarHeight = barHeight;
+                _healthBar.ScaledSuggestedWidth = barWidth;
+                _healthBar.ScaledSuggestedHeight = barHeight;
+            }
             // 30 米外只留血条，隐藏名字/盾条/马条
             if (AgentVM.Distance > 30f)
             {
-                TextWidget healthText = _healthText;
-                FillBar mountBar = _mountBar;
-                bool isHidden = (_shieldBar.IsHidden = true);
-                mountBar.IsHidden = isHidden;
-                healthText.IsHidden = isHidden;
+                _shieldBar.Hide();
+                _mountBar.Hide();
+                _healthText.Hide();
             }
             else
             {
                 _healthText.Show();
-                _healthText.ScaledSuggestedWidth = _healthBar.ScaledSuggestedWidth;
-                _healthText.ScaledSuggestedHeight = _healthBar.ScaledSuggestedHeight;
+                _healthText.ScaledSuggestedWidth = _lastBarWidth;
+                _healthText.ScaledSuggestedHeight = _lastBarHeight;
                 if (AgentVM.HasMount)
                 {
-                    _mountBar.ScaledSuggestedWidth = _healthBar.ScaledSuggestedWidth;
-                    _mountBar.ScaledSuggestedHeight = _healthBar.ScaledSuggestedHeight * 0.4f;
+                    _mountBar.ScaledSuggestedWidth = _lastBarWidth;
+                    _mountBar.ScaledSuggestedHeight = _lastBarHeight * 0.4f;
                     _mountBar.Show();
                 }
                 if (AgentVM.HasShield)
                 {
-                    _shieldBar.ScaledSuggestedWidth = _healthBar.ScaledSuggestedWidth;
-                    _shieldBar.ScaledSuggestedHeight = _healthBar.ScaledSuggestedHeight * 0.4f;
+                    _shieldBar.ScaledSuggestedWidth = _lastBarWidth;
+                    _shieldBar.ScaledSuggestedHeight = _lastBarHeight * 0.4f;
                     _shieldBar.Show();
                 }
             }
             // 有名字时以名字宽度居中，否则以血条宽度居中；贴上屏幕坐标
             if (AgentVM.HasTargetName)
             {
-                _nameText.ScaledSuggestedWidth = 1000f * (1f + (1f - scale));
-                ScaledPositionXOffset = AgentVM.ScreenXPosition - _nameText.ScaledSuggestedWidth * 0.5f;
+                float nameWidth = 1000f * (1f + (1f - scale));
+                if (Math.Abs(nameWidth - _lastNameWidth) > 0.5f)
+                {
+                    _lastNameWidth = nameWidth;
+                    _nameText.ScaledSuggestedWidth = nameWidth;
+                }
+                ScaledPositionXOffset = AgentVM.ScreenXPosition - _lastNameWidth * 0.5f;
                 ScaledPositionYOffset = AgentVM.ScreenYPosition - _nameText.ScaledSuggestedHeight;
             }
             else
             {
-                ScaledPositionXOffset = AgentVM.ScreenXPosition - _healthBar.ScaledSuggestedWidth * 0.5f;
+                ScaledPositionXOffset = AgentVM.ScreenXPosition - _lastBarWidth * 0.5f;
                 ScaledPositionYOffset = AgentVM.ScreenYPosition;
             }
         }
