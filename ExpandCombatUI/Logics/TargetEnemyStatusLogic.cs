@@ -1,5 +1,7 @@
 using MCM.Abstractions.Base.Global;
 using System;
+using System.Collections.Generic;
+using System.Text;
 using TaleWorlds.Core;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.Localization;
@@ -45,6 +47,24 @@ public class TargetEnemyStatusLogic : MissionLogic
     private const string ArmorHorseKey = "{=excmb_Armor_Horse}Horse Armor";
 
     /// <summary>
+    /// 语言键：装备没有前缀时的占位文本（英文默认文本 None）。
+    /// </summary>
+    private const string ArmorPrefixNoneKey = "{=excmb_Armor_PrefixNone}None";
+
+    /// <summary>
+    /// 护甲槽位标签，顺序与 ArmorSlots 一致（头盔、斗篷、护甲、手套、靴子）。
+    /// 直接使用游戏自带语言键（物品栏槽位提示 str_inventory_*_slot 的文本），随游戏语言自动切换。
+    /// </summary>
+    private static readonly string[] ArmorSlotLabelKeys = new string[5]
+    {
+        "{=bg6x6Hbv}Helm",
+        "{=QAv3upYr}Cloak",
+        "{=ahiBhAqU}Armor",
+        "{=3ZRTekjS}Glove",
+        "{=Xx9EbSwG}Boot"
+    };
+
+    /// <summary>
     /// 目标状态面板的 VM。
     /// </summary>
     private TargetEnemyStatusVM _viewModel;
@@ -70,9 +90,57 @@ public class TargetEnemyStatusLogic : MissionLogic
     private MissionTime _nextRefreshTime;
 
     /// <summary>
-    /// 上次计算护甲的目标角色 StringId，用来避免同一角色重复计算护甲。
+    /// 上次生成静态信息（名字、护甲前缀行）的目标士兵，用来避免同一士兵重复计算；
+    /// 按 Agent 判断而不是按角色 ID，同兵种的不同士兵前缀不同，必须各自重算。
     /// </summary>
-    private string _lastArmorCharacterId;
+    private Agent _staticAgent;
+
+    /// <summary>
+    /// 当前目标的护甲前缀行（基于 SpawnEquipment，同一士兵不变），换目标时生成并缓存。
+    /// </summary>
+    private string _armorPrefixLine;
+
+    /// <summary>
+    /// 当前目标是否已被移除（阵亡/逃离），用于避免再次命中时把倒计时重置回 10 秒。
+    /// </summary>
+    private bool _targetDied;
+
+    /// <summary>
+    /// 护甲文本相关的语言键列表，在 AfterStart 里一次性解析为 _armorLabels：
+    /// 护甲标签、无前缀占位、各护甲槽位标签。
+    /// </summary>
+    private static readonly string[] ArmorLabelKeys = new string[6 + 1 + 5]
+    {
+        ArmorTotalKey,
+        ArmorHeadKey,
+        ArmorBodyKey,
+        ArmorArmKey,
+        ArmorLegKey,
+        ArmorHorseKey,
+        ArmorPrefixNoneKey,
+        ArmorSlotLabelKeys[0],
+        ArmorSlotLabelKeys[1],
+        ArmorSlotLabelKeys[2],
+        ArmorSlotLabelKeys[3],
+        ArmorSlotLabelKeys[4]
+    };
+
+    /// <summary>
+    /// 语言键到已翻译标签文本的映射，在 AfterStart 里初始化一次，避免每次刷新都新建 TextObject。
+    /// </summary>
+    private readonly Dictionary<string, string> _armorLabels = new Dictionary<string, string>();
+
+    /// <summary>
+    /// 护甲前缀行用到的护甲槽位，顺序与游戏物品栏一致：头盔、斗篷、护甲、手套、靴子。
+    /// </summary>
+    private static readonly EquipmentIndex[] ArmorSlots = new EquipmentIndex[5]
+    {
+        EquipmentIndex.Head,
+        EquipmentIndex.Cape,
+        EquipmentIndex.Body,
+        EquipmentIndex.Gloves,
+        EquipmentIndex.Leg
+    };
 
     /// <summary>
     /// 当前正在追踪显示的目标单位。
@@ -91,6 +159,9 @@ public class TargetEnemyStatusLogic : MissionLogic
         if (!IsTargetStatusAllowed())
         {
             _target = null;
+            _staticAgent = null;
+            _armorPrefixLine = null;
+            _targetDied = false;
             _viewModel.ShowTargetPanel = false;
             return;
         }
@@ -98,6 +169,9 @@ public class TargetEnemyStatusLogic : MissionLogic
         if (_hideAt.IsPast)
         {
             _target = null;
+            _staticAgent = null;
+            _armorPrefixLine = null;
+            _targetDied = false;
             _viewModel.ShowTargetPanel = false;
         }
         // 目标还在：每秒刷新一次数据
@@ -123,6 +197,10 @@ public class TargetEnemyStatusLogic : MissionLogic
     public override void AfterStart()
     {
         _viewModel = new TargetEnemyStatusVM();
+        foreach (string key in ArmorLabelKeys)
+        {
+            _armorLabels[key] = new TextObject(key, null).ToString();
+        }
         // 排序 1、不抢焦点
         GauntletLayer layer = new GauntletLayer("GauntletLayer", 1, false);
         layer.LoadMovie("TargetStatusDisplay", _viewModel);
@@ -148,16 +226,26 @@ public class TargetEnemyStatusLogic : MissionLogic
         {
             // 打中坐骑也算打中骑手
             Agent target = (affectedAgent.IsMount ? affectedAgent.RiderAgent : affectedAgent);
-            // 还是当前目标：只重置倒计时
+            // 空坐骑（骑手已死）没有目标可显示
+            if (target == null)
+            {
+                return;
+            }
+            // 还是当前目标：只重置倒计时；已移除的目标保持 3 秒倒计时，不再延长
             if (target == _target)
             {
-                _hideAt = MissionTime.SecondsFromNow((float)DisplaySeconds);
+                if (!_targetDied && target.Health > 0f)
+                {
+                    _hideAt = MissionTime.SecondsFromNow((float)DisplaySeconds);
+                }
             }
             // 玩家本人或其坐骑打中别人：切换目标并立刻刷新
             else if ((affectorAgent == Agent.Main || affectorAgent == Agent.Main.MountAgent) && target.Character != null)
             {
                 _target = target;
+                _targetDied = false;
                 UpdateTargetStatus();
+                _nextRefreshTime = MissionTime.SecondsFromNow(1f);
                 _hideAt = MissionTime.SecondsFromNow((float)DisplaySeconds);
             }
         }
@@ -175,40 +263,98 @@ public class TargetEnemyStatusLogic : MissionLogic
         // 目标阵亡：3 秒后自动隐藏
         if (_target == affectedAgent)
         {
+            _targetDied = true;
             _hideAt = MissionTime.SecondsFromNow((float)DieDisplaySeconds);
         }
     }
 
     /// <summary>
-    /// 读取当前目标的护甲、名字、等级、血量、坐骑和盾牌数据写入 VM，并在最后把面板设为显示。
+    /// 生成护甲前缀行：按 ArmorSlots 顺序列出各部位护甲装备随机到的前缀，无前缀或无装备显示“无”。
+    /// 槽位标签和“无”使用游戏语言键解析后的本地化文本。
+    /// </summary>
+    private string GetArmorPrefixLine(Equipment equipment)
+    {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < ArmorSlots.Length; i++)
+        {
+            if (i > 0)
+            {
+                builder.Append(' ');
+            }
+            builder.Append(_armorLabels[ArmorSlotLabelKeys[i]]).Append(':').Append(GetArmorPrefix(equipment[ArmorSlots[i]]));
+        }
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// 取一件装备的修饰符前缀文本（如“生锈的”）；无装备或无修饰符返回本地化的“无”。
+    /// 直接取修饰符名称模板并把 {ITEMNAME} 变量置空，只剩前缀部分，不依赖物品名匹配。
+    /// 修饰符名称是游戏自带的本地化文本，会随游戏语言变化。
+    /// </summary>
+    private string GetArmorPrefix(EquipmentElement element)
+    {
+        if (element.Item == null || element.ItemModifier == null)
+        {
+            return _armorLabels[ArmorPrefixNoneKey];
+        }
+        TextObject modifierName = element.ItemModifier.Name;
+        // 修饰符名称是共享模板，先清掉物品名变量再读；游戏每次使用前都会重新设置 ITEMNAME
+        modifierName.SetTextVariable("ITEMNAME", string.Empty);
+        string prefix = modifierName.ToString().Trim();
+        return prefix.Length > 0 ? prefix : _armorLabels[ArmorPrefixNoneKey];
+    }
+
+    /// <summary>
+    /// 刷新当前目标的状态数据并写入 VM：静态信息（名字、护甲前缀行）只在换目标时计算一次；
+    /// 护甲、血量、坐骑、盾牌等运行期数值每次刷新都重读，最后把面板设为显示。
     /// </summary>
     private void UpdateTargetStatus()
     {
         try
         {
             Agent target = _target;
-            // 护甲只在换目标时算一次（按角色 ID 判断）
-            if (target.IsHuman && target.Character.StringId != _lastArmorCharacterId)
+            if (target == null)
             {
-                _lastArmorCharacterId = target.Character.StringId;
-                Equipment equipment = target.SpawnEquipment;
-                int headArmor = (int)equipment.GetHeadArmorSum();
-                int bodyArmor = (int)equipment.GetHumanBodyArmorSum();
-                int armArmor = (int)equipment.GetArmArmorSum();
-                int legArmor = (int)equipment.GetLegArmorSum();
-                int horseArmor = (int)equipment.GetHorseArmorSum();
-                int totalArmor = (int)equipment.GetHeadArmorSum() + (int)equipment.GetHumanBodyArmorSum() + (int)equipment.GetArmArmorSum() + (int)equipment.GetLegArmorSum();
-                _viewModel.TargetArmorText =
-                    $"{new TextObject(ArmorTotalKey, null)}:{totalArmor} {new TextObject(ArmorHeadKey, null)}:{headArmor} {new TextObject(ArmorBodyKey, null)}:{bodyArmor}\n" +
-                    $"{new TextObject(ArmorArmKey, null)}:{armArmor} {new TextObject(ArmorLegKey, null)}:{legArmor} {new TextObject(ArmorHorseKey, null)}:{horseArmor}";
+                return;
             }
-            // 普通兵名字前加 T+兵种等级
-            string tierPrefix = (target.IsHero ? string.Empty : ("T" + target.Character.GetBattleTier() + " "));
-            _viewModel.TargetName = tierPrefix + target.Name + " (Lv:" + target.Character.Level + ")";
+            // 静态信息：只在换目标时算一次（按 Agent 判断；同兵种不同士兵前缀不同，也要重算）
+            if (target != _staticAgent)
+            {
+                _staticAgent = target;
+                // 前缀行基于该士兵的实战装备，同一士兵不变，缓存起来
+                _armorPrefixLine = GetArmorPrefixLine(target.SpawnEquipment);
+                // 普通兵名字前加 T+兵种等级
+                string tierPrefix = (target.IsHero ? string.Empty : ("T" + target.Character.GetBattleTier() + " "));
+                _viewModel.TargetName = tierPrefix + target.Name + " (Lv:" + target.Character.Level + ")";
+            }
+            // 护甲每次刷新都重读最终值：含装备随机前缀、队长特长（工程225冶金学 +5、跑动225无视痛苦 等）
+            // 和本人的百分比加成；队长阵亡/更换等变化也会在 1 秒内反映出来
+            if (target.IsHuman)
+            {
+                AgentDrivenProperties drivenProperties = target.AgentDrivenProperties;
+                int headArmor = (int)drivenProperties.ArmorHead;
+                int bodyArmor = (int)drivenProperties.ArmorTorso;
+                int armArmor = (int)drivenProperties.ArmorArms;
+                int legArmor = (int)drivenProperties.ArmorLegs;
+                // 坐骑护甲取坐骑自己的战斗属性（骑手没骑乘时回退到装备求和）
+                int horseArmor = target.MountAgent != null
+                    ? (int)target.MountAgent.AgentDrivenProperties.ArmorTorso
+                    : (int)target.SpawnEquipment.GetHorseArmorSum();
+                int totalArmor = headArmor + bodyArmor + armArmor + legArmor;
+                // 前两行是护甲数值；第三行是各护甲槽位装备随机到的前缀，可在 MCM 设置里关闭
+                string armorText =
+                    $"{_armorLabels[ArmorTotalKey]}:{totalArmor} {_armorLabels[ArmorHeadKey]}:{headArmor} {_armorLabels[ArmorBodyKey]}:{bodyArmor}\n" +
+                    $"{_armorLabels[ArmorArmKey]}:{armArmor} {_armorLabels[ArmorLegKey]}:{legArmor} {_armorLabels[ArmorHorseKey]}:{horseArmor}";
+                if (GlobalSettings<MCMSettings>.Instance.IsDisplayTargetArmorPrefix)
+                {
+                    armorText += "\n" + _armorPrefixLine;
+                }
+                _viewModel.TargetArmorText = armorText;
+            }
             _viewModel.TargetHealth = (int)target.Health;
             _viewModel.TargetHealthMax = (int)target.HealthLimit;
-            // 先写入当前坐骑的血量，再按血量决定坐骑条是否显示
-            if (target.HasMount)
+            // 先写入当前坐骑的血量，再按血量决定坐骑条是否显示（坐骑刚被移除时 MountAgent 可能为空）
+            if (target.HasMount && target.MountAgent != null)
             {
                 _viewModel.TargetMountHealth = (int)target.MountAgent.Health;
                 _viewModel.TargetMountHealthMax = (int)target.MountAgent.HealthLimit;
