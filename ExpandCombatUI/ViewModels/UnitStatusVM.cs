@@ -73,9 +73,17 @@ public class UnitStatusVM : ViewModel
     public void Tick()
     {
         // H 键（InputKey 35）开关总显示
-        if (GlobalSettings<MCMSettings>.Instance.IsHotkeyToggleDisplay && ScreenManager.FocusedLayer.Input.IsKeyReleased((InputKey)35))
+        if (GlobalSettings<MCMSettings>.Instance.IsHotkeyToggleDisplay)
         {
-            _keyToggledHide = !_keyToggledHide;
+            if (ScreenManager.FocusedLayer.Input.IsKeyReleased((InputKey)35))
+            {
+                _keyToggledHide = !_keyToggledHide;
+            }
+        }
+        else
+        {
+            // 关闭热键选项时解除 H 键隐藏，避免血条被锁死在隐藏状态
+            _keyToggledHide = false;
         }
         // 每帧刷新一次位置与可见性（不再做 20ms 节流，避免与渲染帧率不同步导致拖影）
         RefreshAgentStatus();
@@ -91,6 +99,8 @@ public class UnitStatusVM : ViewModel
         {
             Agent agent = entry.Key;
             AgentStatusVM agentStatusVM = entry.Value;
+            // 名称显示开关对可见和隐藏单位都每帧同步，避免隐藏期间切换开关后重新显示时沿用旧状态
+            agentStatusVM.SyncNameDisplay();
             // H 键隐藏全部血条
             if (_keyToggledHide)
             {
@@ -163,8 +173,11 @@ public class UnitStatusVM : ViewModel
             Agent removedAgent = _removeAgentList[index - 1];
             if (_agentStatusMap.ContainsKey(removedAgent))
             {
-                _agentStatusList.Remove(_agentStatusMap[removedAgent]);
+                AgentStatusVM removedVM = _agentStatusMap[removedAgent];
                 _agentStatusMap.Remove(removedAgent);
+                _agentStatusList.Remove(removedVM);
+                // 移除后让 VM 释放对 Agent 的引用并收尾
+                removedVM.OnFinalize();
             }
             _removeAgentList.RemoveAt(index - 1);
         }

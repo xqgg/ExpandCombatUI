@@ -17,23 +17,20 @@
         <string id="excmb_IsDisplayTargetArmorPrefix_Desc" text="开/关显示目标单位各部位护甲的前缀(物品修饰符,如生锈的、领主的),切换后立即生效."/>
 
         <string id="excmb_IsAllyHealthBars_Name" text="显示玩家部队血条"/>
-        <string id="excmb_IsAllyHealthBars_Desc" text="开/关显示玩家部队血条,切换后下次生效!"/>
+        <string id="excmb_IsAllyHealthBars_Desc" text="开/关显示玩家部队血条,切换后立即生效."/>
 
         <string id="excmb_IsEnemyHealthBars_Name" text="显示敌方部队血条"/>
-        <string id="excmb_IsEnemyHealthBars_Desc" text="开/关显示敌方部队血条,切换后下次生效!"/>
+        <string id="excmb_IsEnemyHealthBars_Desc" text="开/关显示敌方部队血条,切换后立即生效."/>
 
         <string id="excmb_IsHeroHealthBars_Name" text="显示英雄血条"/>
-        <string id="excmb_IsHeroHealthBars_Desc" text="开/关显示英雄血条,切换后下次生效!"/>
+        <string id="excmb_IsHeroHealthBars_Desc" text="开/关显示英雄血条,切换后立即生效."/>
 
 
         <string id="excmb_HealthBarsDistance_Name" text="血条可见距离"/>
         <string id="excmb_HealthBarsDistance_Desc" text="设置可见血条的范围距离"/>
 
         <string id="excmb_IsHeroShowName_Name" text="显示部队英雄名称"/>
-        <string id="excmb_IsHeroShowName_Desc" text="开/关显示部队英雄名称,切换后下次生效!"/>
-
-        <string id="excmb_IsUnitShowName_Name" text="显示部队名称"/>
-        <string id="excmb_IsUnitShowName_Desc" text="开/关显示部队名称,切换后下次生效!"/>
+        <string id="excmb_IsHeroShowName_Desc" text="开/关显示部队英雄名称,切换后立即生效."/>
 
         <string id="excmb_IsHotkeyToggleDisplay_Name" text="热键[H]开关显示部队血量"/>
         <string id="excmb_IsHotkeyToggleDisplay_Desc" text="是否以热键[H]开/关显示部队血量,如果和其它MOD有冲突可关闭!"/>

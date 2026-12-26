@@ -427,14 +427,21 @@ public class AgentStatusVM : ViewModel
     }
 
     /// <summary>
-    /// 由 UnitStatusVM 在单位可见时调用：每 2 秒按 MCM 开关决定是否显示名字，并刷新一次血量等数据。
+    /// 按当前 MCM 开关同步名称是否显示（仅英雄显示名字）；对可见和隐藏单位都调用，保证切换开关后重新可见时不会沿用旧状态。
+    /// </summary>
+    public void SyncNameDisplay()
+    {
+        HasTargetName = _agent.IsHero && GlobalSettings<MCMSettings>.Instance.IsHeroShowName;
+    }
+
+    /// <summary>
+    /// 由 UnitStatusVM 在单位可见时调用：每 2 秒刷新一次血量、坐骑和盾牌数据。
     /// </summary>
     public void Tick()
     {
-        // 每 2 秒才刷新名字/血量/盾，比位置刷新慢得多
+        // 每 2 秒才刷新血量/盾，比位置刷新慢得多
         if (_tickMissionTime.IsPast)
         {
-            HasTargetName = (_agent.IsHero ? GlobalSettings<MCMSettings>.Instance.IsHeroShowName : GlobalSettings<MCMSettings>.Instance.IsUnitShowName);
             UpdateAgent();
             _tickMissionTime = MissionTime.SecondsFromNow(2f);
         }

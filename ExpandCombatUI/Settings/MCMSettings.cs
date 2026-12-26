@@ -48,16 +48,9 @@ public class MCMSettings : AttributeGlobalSettings<MCMSettings>
     /// <summary>
     /// 血条上是否显示英雄的名字。
     /// </summary>
-    [SettingProperty("{=excmb_IsHeroShowName_Name}has show hero name", RequireRestart = false, HintText = "{=excmb_IsHeroShowName_Desc}Show or hide hero names on health bars. Takes effect next battle.", Order = 1)]
+    [SettingProperty("{=excmb_IsHeroShowName_Name}has show hero name", RequireRestart = false, HintText = "{=excmb_IsHeroShowName_Desc}Show or hide hero names on health bars.", Order = 1)]
     [SettingPropertyGroup("{=excmb_UnitInfo}unit info", GroupOrder = 2)]
     public bool IsHeroShowName { get; set; } = true;
-
-    /// <summary>
-    /// 血条上是否显示普通士兵的名字。
-    /// </summary>
-    [SettingProperty("{=excmb_IsUnitShowName_Name}has show unit name", RequireRestart = false, HintText = "{=excmb_IsUnitShowName_Desc}Show or hide troop names on health bars. Takes effect next battle.", Order = 1)]
-    [SettingPropertyGroup("{=excmb_UnitInfo}unit info", GroupOrder = 2)]
-    public bool IsUnitShowName { get; set; } = false;
 
     /// <summary>
     /// 是否显示友军单位的血条。

@@ -32,14 +32,26 @@ public class UnitStatusMissionView : MissionView
     private bool _initialized = false;
 
     /// <summary>
-    /// 每帧调用：只有队伍已就绪且屏幕存在焦点层时，才驱动数据源刷新血条位置。
+    /// 上次检测到的三档血条开关（友军/敌军/英雄），在界面创建时记录初始值，之后用于发现战斗中的开关切换。
+    /// </summary>
+    private bool _lastAllyHealthBars;
+    private bool _lastEnemyHealthBars;
+    private bool _lastHeroHealthBars;
+
+    /// <summary>
+    /// 每帧调用：开关变化时重扫全场单位，然后驱动数据源刷新血条位置。
     /// </summary>
     public override void OnMissionTick(float dt)
     {
         base.OnMissionTick(dt);
+        if (!_initialized)
+        {
+            return;
+        }
         Mission.TeamCollection teams = Mission.Current.Teams;
         if (teams != null && teams.Count > 0 && ScreenManager.FocusedLayer != null)
         {
+            CheckHealthBarSettingsChanged();
             _viewModel.Tick();
         }
     }
@@ -80,6 +92,8 @@ public class UnitStatusMissionView : MissionView
             _gauntletLayer = new GauntletLayer("GauntletLayer", base.ViewOrderPriority, false);
             _gauntletLayer.LoadMovie("UnitStatus", _viewModel);
             ScreenManager.TopScreen.AddLayer(_gauntletLayer);
+            // 界面创建时记录开关初始值，之后只对比变化，避免开场误触发重扫
+            SnapshotHealthBarSettings();
             _initialized = true;
         }
         catch (Exception)
@@ -126,22 +140,87 @@ public class UnitStatusMissionView : MissionView
     }
 
     /// <summary>
+    /// 判断单位是否命中当前的血条显示开关（友军、敌军、英雄任一）。
+    /// </summary>
+    private static bool IsAgentAllowedBySettings(Agent agent)
+    {
+        MCMSettings settings = GlobalSettings<MCMSettings>.Instance;
+        bool isPlayerAlly = agent.Team.IsPlayerAlly;
+        return (settings.IsAllyHealthBars && isPlayerAlly)
+            || (settings.IsEnemyHealthBars && !isPlayerAlly)
+            || (settings.IsHeroHealthBars && agent.IsHero);
+    }
+
+    /// <summary>
     /// 判断单位是否满足血条显示条件（人形且有队伍，并命中友军、敌军、英雄任一开关），满足则加入数据源。
-    /// 返回是否成功加入。
+    /// 返回是否满足条件并已确保在数据源中。
     /// </summary>
     private bool AddAgent(Agent agent)
     {
-        if (agent != null && agent.IsHuman && agent.Team != null && agent.Team.Mission != null)
+        if (agent != null && agent.IsHuman && agent.Team != null && agent.Team.Mission != null && IsAgentAllowedBySettings(agent))
         {
-            bool isPlayerAlly = agent.Team.IsPlayerAlly;
-            // 过滤：人形且有队伍；友军/敌军/英雄任一开关命中即加入（& 按位与，布尔下同 &&）
-            if ((GlobalSettings<MCMSettings>.Instance.IsAllyHealthBars & isPlayerAlly) || (GlobalSettings<MCMSettings>.Instance.IsEnemyHealthBars && !isPlayerAlly) || (GlobalSettings<MCMSettings>.Instance.IsHeroHealthBars && agent.IsHero))
-            {
-                _viewModel.AddAgentToMap(agent);
-                return true;
-            }
+            _viewModel.AddAgentToMap(agent);
+            return true;
         }
         return false;
+    }
+
+    /// <summary>
+    /// 记录当前三档血条开关，供 OnMissionTick 对比是否在战斗中发生变化。
+    /// </summary>
+    private void SnapshotHealthBarSettings()
+    {
+        MCMSettings settings = GlobalSettings<MCMSettings>.Instance;
+        _lastAllyHealthBars = settings.IsAllyHealthBars;
+        _lastEnemyHealthBars = settings.IsEnemyHealthBars;
+        _lastHeroHealthBars = settings.IsHeroHealthBars;
+    }
+
+    /// <summary>
+    /// 检测三档血条开关是否在战斗中发生变化；变化时重扫全场单位，
+    /// 新允许的单位立即加入，不再允许的单位走延迟删除，使切换即时生效。
+    /// </summary>
+    private void CheckHealthBarSettingsChanged()
+    {
+        MCMSettings settings = GlobalSettings<MCMSettings>.Instance;
+        bool ally = settings.IsAllyHealthBars;
+        bool enemy = settings.IsEnemyHealthBars;
+        bool hero = settings.IsHeroHealthBars;
+        if (ally == _lastAllyHealthBars && enemy == _lastEnemyHealthBars && hero == _lastHeroHealthBars)
+        {
+            return;
+        }
+        _lastAllyHealthBars = ally;
+        _lastEnemyHealthBars = enemy;
+        _lastHeroHealthBars = hero;
+        RefreshAgentRegistration();
+    }
+
+    /// <summary>
+    /// 按当前开关重扫全场单位：满足条件的补进数据源，不满足的登记删除。
+    /// 已死亡的单位跳过，交给常规的死亡清理流程处理。
+    /// </summary>
+    private void RefreshAgentRegistration()
+    {
+        if (_viewModel == null || Mission.Current == null)
+        {
+            return;
+        }
+        foreach (Agent agent in Mission.Current.Agents)
+        {
+            if (agent == null || !agent.IsHuman || agent.Health <= 0f || agent.Team == null || agent.Team.Mission == null)
+            {
+                continue;
+            }
+            if (IsAgentAllowedBySettings(agent))
+            {
+                _viewModel.AddAgentToMap(agent);
+            }
+            else
+            {
+                _viewModel.OnAgentRemoved(agent);
+            }
+        }
     }
 
     /// <summary>
