@@ -38,9 +38,6 @@
         <string id="excmb_IsHotkeyToggleDisplay_Name" text="热键[H]开关显示部队血量"/>
         <string id="excmb_IsHotkeyToggleDisplay_Desc" text="是否以热键[H]开/关显示部队血量,如果和其它MOD有冲突可关闭!"/>
 
-        <string id="excmb_IsPlayerBannerDisplay_Name" text="显示我方部队旗帜"/>
-        <string id="excmb_IsPlayerBannerDisplay_Desc" text="开/关显示部队我方部队旗帜,切换后下次生效!"/>
-
         <string id="excmb_IsDisplayBattleInfo_Name" text="显示顶部战斗信息"/>
         <string id="excmb_IsDisplayBattleInfo_Desc" text="开/关显示顶部战斗信息!"/>
 

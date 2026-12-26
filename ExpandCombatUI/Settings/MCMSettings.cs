@@ -2,7 +2,6 @@ using MCM.Abstractions.Attributes;
 using MCM.Abstractions.Attributes.v1;
 using MCM.Abstractions.Base.Global;
 using TaleWorlds.Localization;
-using TaleWorlds.MountAndBlade;
 
 namespace ExpandCombatUI;
 
@@ -12,11 +11,6 @@ namespace ExpandCombatUI;
 /// </summary>
 public class MCMSettings : AttributeGlobalSettings<MCMSettings>
 {
-    /// <summary>
-    /// IsPlayerBannerDisplay 的存储字段。
-    /// </summary>
-    private bool _isPlayerBannerDisplay = true;
-
     /// <summary>
     /// 配置的唯一标识，同时决定配置文件的名称。
     /// </summary>
@@ -50,26 +44,6 @@ public class MCMSettings : AttributeGlobalSettings<MCMSettings>
     [SettingProperty("{=excmb_IsDisplayBattleInfo_Name}has display top battle info", RequireRestart = false, HintText = "{=excmb_IsDisplayBattleInfo_Desc}has display top battle info", Order = 3)]
     [SettingPropertyGroup("{=excmb_Default}default", GroupOrder = 1)]
     public bool IsDisplayBattleInfo { get; set; } = true;
-
-    /// <summary>
-    /// 是否显示己方部队的旗帜。
-    /// 有副作用：赋值时直接修改游戏配置 BannerlordConfig.FriendlyTroopsBannerOpacity 并保存。
-    /// </summary>
-    [SettingProperty("{=excmb_IsPlayerBannerDisplay_Name}display our unit banner", RequireRestart = false, HintText = "{=excmb_IsPlayerBannerDisplay_Desc}toggle display our unit banner!", Order = 4)]
-    [SettingPropertyGroup("{=excmb_Default}default", GroupOrder = 1)]
-    public bool IsPlayerBannerDisplay
-    {
-        get
-        {
-            return _isPlayerBannerDisplay;
-        }
-        set
-        {
-            _isPlayerBannerDisplay = value;
-            BannerlordConfig.FriendlyTroopsBannerOpacity = (value ? 1f : 0f);
-            BannerlordConfig.Save();
-        }
-    }
 
     /// <summary>
     /// 血条上是否显示英雄的名字。
