@@ -136,9 +136,9 @@ public class MCMSettings : AttributeGlobalSettings<MCMSettings>
 
     /// <summary>
     /// 目标状态面板的护甲信息中是否附带各部位护甲的前缀（物品修饰符，如“生锈的”“领主的”）。
-    /// 前缀文本取自游戏自带的修饰符名称本地化文本，会随游戏语言变化。
+    /// 默认关闭；前缀文本取自游戏自带的修饰符名称本地化文本，会随游戏语言变化。
     /// </summary>
     [SettingProperty("{=excmb_IsDisplayTargetArmorPrefix_Name}has show target armor prefix", RequireRestart = false, HintText = "{=excmb_IsDisplayTargetArmorPrefix_Desc}Show or hide the item modifier prefixes of the target unit's armor.", Order = 3)]
     [SettingPropertyGroup("{=excmb_TargetEnemyStatus}target enemy status", GroupOrder = 3)]
-    public bool IsDisplayTargetArmorPrefix { get; set; } = true;
+    public bool IsDisplayTargetArmorPrefix { get; set; } = false;
 }
