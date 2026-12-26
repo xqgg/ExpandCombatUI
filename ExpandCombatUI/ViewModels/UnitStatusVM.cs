@@ -31,6 +31,12 @@ public class UnitStatusVM : ViewModel
     private MBList<Agent> _removeAgentList;
 
     /// <summary>
+    /// 界面列表里第一个英雄 VM 的下标（同时也是普通单位 VM 的数量）。
+    /// 列表始终按“普通单位在前、英雄在后”排列，英雄血条和名字最后绘制，压在其他单位上方。
+    /// </summary>
+    private int _heroStartIndex;
+
+    /// <summary>
     /// 战斗相机，用于计算距离和把世界坐标投影到屏幕。
     /// </summary>
     private Camera _camera;
@@ -123,8 +129,12 @@ public class UnitStatusVM : ViewModel
             Vec3 position = agent.GetEyeGlobalPosition();
             // 略高于头顶，避免与人物模型重叠
             position.z += 0.5f;
-            // Distance 用于血条缩放与 MCM 距离过滤，仍以屏幕锚点为准
-            agentStatusVM.Distance = position.Distance(_camera.Position);
+            // 缩放距离（血条宽高、字号、MCM 距离过滤）改用脚底位置 + 固定高度：
+            // 眼睛骨骼随走路/奔跑/挥砍上下晃动，直接拿它算距离会让缩放与字号跟着逐帧抖动；
+            // 脚底位置只随真实位移平滑变化，不受动画骨骼晃动影响
+            Vec3 scalePosition = agent.Position;
+            scalePosition.z += 1.5f;
+            agentStatusVM.Distance = scalePosition.Distance(_camera.Position);
             // 超过 MCM 设置的距离就隐藏
             if (agentStatusVM.Distance > (float)GlobalSettings<MCMSettings>.Instance.HealthBarsDistance)
             {
@@ -175,7 +185,15 @@ public class UnitStatusVM : ViewModel
             {
                 AgentStatusVM removedVM = _agentStatusMap[removedAgent];
                 _agentStatusMap.Remove(removedAgent);
-                _agentStatusList.Remove(removedVM);
+                int removedIndex = _agentStatusList.IndexOf(removedVM);
+                if (removedIndex >= 0)
+                {
+                    _agentStatusList.RemoveAt(removedIndex);
+                    if (removedIndex < _heroStartIndex)
+                    {
+                        _heroStartIndex--;
+                    }
+                }
                 // 移除后让 VM 释放对 Agent 的引用并收尾
                 removedVM.OnFinalize();
             }
@@ -253,7 +271,17 @@ public class UnitStatusVM : ViewModel
         {
             AgentStatusVM agentStatusVM = new AgentStatusVM(in agent);
             _agentStatusMap.Add(agent, agentStatusVM);
-            _agentStatusList.Add(agentStatusVM);
+            if (agent.IsHero)
+            {
+                // 英雄追加到末尾，绘制时位于其他单位之上
+                _agentStatusList.Add(agentStatusVM);
+            }
+            else
+            {
+                // 普通单位插在英雄区块之前，保持英雄始终排在列表末尾
+                _agentStatusList.Insert(_heroStartIndex, agentStatusVM);
+                _heroStartIndex++;
+            }
         }
     }
 

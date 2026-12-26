@@ -4,7 +4,7 @@
         <Layers>
         </Layers>
         <Styles>
-            <Style Name="Default" FontColor="#FAF4DEFF" TextGlowColor="#000000FF" FontSize="14" />
+            <Style Name="Default" FontColor="#FAF4DEFF" TextOutlineColor="#000000FF" TextOutlineAmount="0.5" TextGlowColor="#000000FF" FontSize="14" />
         </Styles>
     </Brush>
     <!--单位 单位健康文本显示-->

@@ -68,13 +68,31 @@ internal class AgentStatusWidget : ListPanel
     private const float HealthFontHeightRatio = 2f / 3f;
 
     /// <summary>
-    /// 英雄名字目标字高相对血条高度的比例；小兵名字略小。
+    /// 英雄名字固定在屏幕上的目标字高（像素，按 UI 缩放折算一次，不随距离变化）。
+    /// 名字字号只能取整数，随距离缩放会按整像素跳变；固定字号既平滑又保证远处可读。
     /// </summary>
-    private const float HeroNameFontHeightRatio = 1f;
-    private const float TroopNameFontHeightRatio = 0.7f;
+    private const float HeroNameFontPixelHeight = 18f;
 
     /// <summary>
-    /// 字号为整数，缓存上次写入值避免每帧触发文字重排。
+    /// 血量数字字号滞回阈值：目标字号与当前字号相差超过该值才切换。
+    /// 阈值 1 对应每次只跳 1px（从 5 升到 6 需字高 &gt; 6.0，降回 5 需字高 &lt; 5.0），
+    /// 档位细分且与血条比例最贴近。
+    /// </summary>
+    private const float HealthFontSizeHysteresis = 1.0f;
+
+    /// <summary>
+    /// 血条缩放所用距离的平滑时间常数（秒）。残存的逐帧抖动会被指数滑动平均滤掉；
+    /// 过大则快速接近/远离时缩放明显滞后。
+    /// </summary>
+    private const float DistanceSmoothTime = 0.25f;
+
+    /// <summary>
+    /// 平滑后的距离，-1 表示尚未初始化（首帧或重新显示时直接取原始距离）。
+    /// </summary>
+    private float _smoothedDistance = -1f;
+
+    /// <summary>
+    /// 字号为整数，缓存上次写入值避免每帧触发文字重排；英雄名字字号只按 UI 缩放算一次并缓存。
     /// </summary>
     private int _lastHealthFontSize = -1;
     private int _lastNameFontSize = -1;
@@ -90,6 +108,12 @@ internal class AgentStatusWidget : ListPanel
         }
         set
         {
+            // 控件可能被列表复用给另一个单位，切换数据源时重置平滑与字号缓存
+            if (_agentVM != value)
+            {
+                _smoothedDistance = -1f;
+                _lastHealthFontSize = -1;
+            }
             _agentVM = value;
             _agent = value.Agent;
         }
@@ -159,7 +183,7 @@ internal class AgentStatusWidget : ListPanel
     protected override void OnLateUpdate(float dt)
     {
         base.OnLateUpdate(dt);
-        // 都隐藏了就不更新
+        // 都隐藏了就不更新（保留平滑状态：短暂遮挡后重新显示可平滑接续，不会跳一下）
         if (IsHidden)
         {
             return;
@@ -179,8 +203,20 @@ internal class AgentStatusWidget : ListPanel
             _healthBar.SetAlpha(alpha);
             _healthText.SetAlpha(alpha);
             _mountBar.SetAlpha(alpha);
-            // 血条宽高按 1/距离 透视缩放（固定世界尺寸：常量 1000/100），与原版 3D 徽章一样由距离决定屏幕大小
-            float scale = 1f / AgentVM.Distance;
+            // 血条宽高按 1/距离 透视缩放（固定世界尺寸：常量 1000/100），与原版 3D 徽章一样由距离决定屏幕大小。
+            // 先对距离做短时指数平滑，滤掉残存的逐帧抖动，避免缩放与字号在阈值附近来回闪
+            float rawDistance = AgentVM.Distance;
+            if (_smoothedDistance < 0f || rawDistance <= 0f)
+            {
+                _smoothedDistance = rawDistance;
+            }
+            else
+            {
+                float smoothAlpha = (dt > 0f && dt < 0.25f) ? (float)(1.0 - Math.Exp(-dt / DistanceSmoothTime)) : 0.06f;
+                _smoothedDistance += (rawDistance - _smoothedDistance) * smoothAlpha;
+            }
+            float safeDistance = Math.Max(_smoothedDistance, 0.01f);
+            float scale = 1f / safeDistance;
             float barWidth = 1000f * scale;
             float barHeight = 100f * scale;
             // 距离变化不足半个像素时沿用上次尺寸，避免每帧都触发 Gauntlet 布局重算
@@ -196,17 +232,18 @@ internal class AgentStatusWidget : ListPanel
             float uiScale = Context.CustomScale;
             if (uiScale > 0f)
             {
-                // 血量数字：字高 ≈ 血条高度的 2/3
-                int healthFontSize = Math.Max(1, Math.Min(50, (int)(barHeight * HealthFontHeightRatio / uiScale)));
-                if (healthFontSize != _lastHealthFontSize)
+                // 血量数字：字高 ≈ 血条高度的 2/3，按平滑后的距离缩放；四舍五入并加滞回，减少整数字号在边界处来回闪烁
+                float healthFontHeight = _lastBarHeight * HealthFontHeightRatio / uiScale;
+                int healthFontSize = Math.Max(1, Math.Min(50, (int)Math.Round(healthFontHeight)));
+                if (_lastHealthFontSize < 0 || (healthFontSize != _lastHealthFontSize && Math.Abs(healthFontHeight - _lastHealthFontSize) > HealthFontSizeHysteresis))
                 {
                     _lastHealthFontSize = healthFontSize;
                     _healthText.Brush.FontSize = healthFontSize;
                 }
-                // 名字：英雄/小兵按各自比例，字高同样随距离缩放
-                int nameFontSize = Math.Max(1, Math.Min(50, (int)(barHeight * (_agent.IsHero ? HeroNameFontHeightRatio : TroopNameFontHeightRatio) / uiScale)));
-                if (nameFontSize != _lastNameFontSize)
+                // 英雄名字：固定字号，只按 UI 缩放折算一次，不随距离变化
+                if (_lastNameFontSize < 0)
                 {
+                    int nameFontSize = Math.Max(1, (int)Math.Round(HeroNameFontPixelHeight / uiScale));
                     _lastNameFontSize = nameFontSize;
                     _nameText.Brush.FontSize = nameFontSize;
                 }
@@ -239,7 +276,8 @@ internal class AgentStatusWidget : ListPanel
             // 有名字时以名字宽度居中，否则以血条宽度居中；贴上屏幕坐标
             if (AgentVM.HasTargetName)
             {
-                float nameWidth = 1000f * (1f + (1f - scale));
+                // 固定字号后名字框宽度固定，仅用于把名字控件中心对准屏幕坐标
+                float nameWidth = 1000f;
                 if (Math.Abs(nameWidth - _lastNameWidth) > 0.5f)
                 {
                     _lastNameWidth = nameWidth;
