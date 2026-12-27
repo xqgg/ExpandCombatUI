@@ -64,6 +64,11 @@ internal class AgentStatusWidget : ListPanel
     private float _lastNameWidth = -1f;
 
     /// <summary>
+    /// 上一次实际写入的渐隐透明度，-1 表示尚未写入；用于避免透明度未变时每帧重复 SetAlpha。
+    /// </summary>
+    private float _lastAlpha = -1f;
+
+    /// <summary>
     /// 血量数字目标字高相对血条高度的比例（字高 ≈ 血条高度的 2/3）。
     /// </summary>
     private const float HealthFontHeightRatio = 2f / 3f;
@@ -222,11 +227,15 @@ internal class AgentStatusWidget : ListPanel
             // 血条填充与文字走 brush 渲染（读 Brush.GlobalAlphaFactor），只有 sprite 才读 Widget.AlphaFactor；
             // SetAlpha 两条路径都会设置，且需逐个控件调用（不会自动传播到子控件）
             float alpha = AgentVM.Alpha;
-            _nameText.SetAlpha(alpha);
-            _shieldBar.SetAlpha(alpha);
-            _healthBar.SetAlpha(alpha);
-            _healthText.SetAlpha(alpha);
-            _mountBar.SetAlpha(alpha);
+            if (_lastAlpha < 0f || Math.Abs(alpha - _lastAlpha) > 0.01f)
+            {
+                _lastAlpha = alpha;
+                _nameText.SetAlpha(alpha);
+                _shieldBar.SetAlpha(alpha);
+                _healthBar.SetAlpha(alpha);
+                _healthText.SetAlpha(alpha);
+                _mountBar.SetAlpha(alpha);
+            }
             // 血条宽高按 1/距离 透视缩放（固定世界尺寸：常量 1000/100），与原版 3D 徽章一样由距离决定屏幕大小。
             // 先对距离做短时指数平滑，滤掉残存的逐帧抖动，避免缩放与字号在阈值附近来回闪
             float rawDistance = AgentVM.Distance;
@@ -250,6 +259,13 @@ internal class AgentStatusWidget : ListPanel
                 _lastBarHeight = barHeight;
                 _healthBar.ScaledSuggestedWidth = barWidth;
                 _healthBar.ScaledSuggestedHeight = barHeight;
+                // 文字和副条尺寸由同一组宽高派生，跟血条一起更新，避免每帧重复写入
+                _healthText.ScaledSuggestedWidth = barWidth;
+                _healthText.ScaledSuggestedHeight = barHeight;
+                _mountBar.ScaledSuggestedWidth = barWidth;
+                _mountBar.ScaledSuggestedHeight = barHeight * 0.4f;
+                _shieldBar.ScaledSuggestedWidth = barWidth;
+                _shieldBar.ScaledSuggestedHeight = barHeight * 0.4f;
             }
             // 字号跟随血条高度按距离缩放，实现与 3D 徽章一致的"世界尺寸固定、近大远小"：
             // Brush.FontSize 渲染时会乘全局 CustomScale，故这里先除掉，得到目标屏幕字高
@@ -304,18 +320,12 @@ internal class AgentStatusWidget : ListPanel
             else
             {
                 _healthText.Show();
-                _healthText.ScaledSuggestedWidth = _lastBarWidth;
-                _healthText.ScaledSuggestedHeight = _lastBarHeight;
                 if (AgentVM.HasMount)
                 {
-                    _mountBar.ScaledSuggestedWidth = _lastBarWidth;
-                    _mountBar.ScaledSuggestedHeight = _lastBarHeight * 0.4f;
                     _mountBar.Show();
                 }
                 if (AgentVM.HasShield)
                 {
-                    _shieldBar.ScaledSuggestedWidth = _lastBarWidth;
-                    _shieldBar.ScaledSuggestedHeight = _lastBarHeight * 0.4f;
                     _shieldBar.Show();
                 }
             }
