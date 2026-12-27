@@ -107,16 +107,16 @@ public class UnitStatusVM : ViewModel
             AgentStatusVM agentStatusVM = entry.Value;
             // 名称显示开关对可见和隐藏单位都每帧同步，避免隐藏期间切换开关后重新显示时沿用旧状态
             agentStatusVM.SyncNameDisplay();
+            // 死亡/离场：先登记待删，避免遍历字典时改集合；放在 H 隐藏判断之前，隐藏期间也能清理
+            if (agent.Health <= 0f)
+            {
+                RemoveAgent(agent);
+                continue;
+            }
             // H 键隐藏全部血条
             if (_keyToggledHide)
             {
                 agentStatusVM.IsHidden = true;
-                continue;
-            }
-            // 死亡/离场：先登记待删，避免遍历字典时改集合
-            if (agent.Health <= 0f)
-            {
-                RemoveAgent(agent);
                 continue;
             }
             // 不给自己画血条
