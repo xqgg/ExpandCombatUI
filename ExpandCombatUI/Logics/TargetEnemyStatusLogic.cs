@@ -12,7 +12,7 @@ namespace ExpandCombatUI;
 
 /// <summary>
 /// 命中目标状态逻辑：玩家本人或坐骑命中敌人后在屏幕上显示该敌人的状态面板，
-/// 命中后保留 10 秒，目标阵亡后保留 3 秒，期间每秒刷新一次数据。
+/// 命中后保留 10 秒，目标阵亡后保留 3 秒；目标血量变化时由事件立即刷新，其余数据每秒刷新一次兜底。
 /// </summary>
 public class TargetEnemyStatusLogic : MissionLogic
 {
@@ -148,11 +148,20 @@ public class TargetEnemyStatusLogic : MissionLogic
     private Agent _target;
 
     /// <summary>
-    /// 每帧调用：同步护甲显示开关；模组开关关闭或原版“隐藏战斗界面”开启时立即清空目标并隐藏面板；
-    /// 否则倒计时结束就清空目标并隐藏面板，目标仍在时每秒刷新一次目标数据。
+    /// 当前实际订阅了血量事件的目标，与 _target 对齐用：
+    /// 不依赖各条退出路径手动取消，每帧开头按 _target 自动补订/退订。
+    /// </summary>
+    private Agent _subscribedAgent;
+
+    /// <summary>
+    /// 每帧调用：先把血量事件订阅对齐到当前目标；同步护甲显示开关；
+    /// 模组开关关闭或原版“隐藏战斗界面”开启时立即清空目标并隐藏面板；
+    /// 否则倒计时结束就清空目标并隐藏面板，目标仍在时每秒刷新一次目标数据兜底。
     /// </summary>
     public override void OnMissionTick(float dt)
     {
+        // 放在所有 return 之前：_target 在任意路径被清空或替换后，最迟下一帧自动退订旧目标、订阅新目标
+        SyncHealthSubscription();
         // 把 MCM 的护甲显示开关同步给 VM，值变化时 VM 会发属性变更通知刷新界面
         _viewModel.ShowTargetArmor = GlobalSettings<MCMSettings>.Instance.IsDisplayTargetArmor;
         // 开关被关闭时立刻隐藏，不等当前显示倒计时走完
@@ -174,12 +183,65 @@ public class TargetEnemyStatusLogic : MissionLogic
             _targetDied = false;
             _viewModel.ShowTargetPanel = false;
         }
-        // 目标还在：每秒刷新一次数据
+        // 目标还在：每秒刷新一次数据（兜底护甲、盾牌等没有事件的数据）
         else if (_target != null && _nextRefreshTime.IsPast)
         {
             UpdateTargetStatus();
             _nextRefreshTime = MissionTime.SecondsFromNow(1f);
         }
+    }
+
+    /// <summary>
+    /// 把血量事件订阅同步到目标处理器：_subscribedAgent 与 _target 不一致时退订旧目标、订阅新目标。
+    /// 只在这里订阅和退订，任何修改 _target 的路径都不必单独处理事件。
+    /// </summary>
+    private void SyncHealthSubscription()
+    {
+        if (_subscribedAgent == _target)
+        {
+            return;
+        }
+        if (_subscribedAgent != null)
+        {
+            _subscribedAgent.OnAgentHealthChanged -= OnTargetHealthChanged;
+            _subscribedAgent.OnMountHealthChanged -= OnTargetMountHealthChanged;
+        }
+        if (_target != null)
+        {
+            _target.OnAgentHealthChanged += OnTargetHealthChanged;
+            _target.OnMountHealthChanged += OnTargetMountHealthChanged;
+        }
+        _subscribedAgent = _target;
+    }
+
+    /// <summary>
+    /// 目标血量变化回调：血量一变化立刻刷新面板并重置每秒轮询计时。
+    /// 参数只用于过滤，实际数值在 UpdateTargetStatus 里统一从 _target 读取。
+    /// </summary>
+    private void OnTargetHealthChanged(Agent agent, float oldHealth, float newHealth)
+    {
+        RefreshOnTargetValueChanged(agent);
+    }
+
+    /// <summary>
+    /// 目标坐骑血量变化回调（事件挂在骑手目标上，agent 是骑手，mount 是坐骑）。
+    /// </summary>
+    private void OnTargetMountHealthChanged(Agent agent, Agent mount, float oldHealth, float newHealth)
+    {
+        RefreshOnTargetValueChanged(agent);
+    }
+
+    /// <summary>
+    /// 血量事件统一入口：目标已清空或回调来自已不是当前目标的旧订阅时忽略，否则立即刷新。
+    /// </summary>
+    private void RefreshOnTargetValueChanged(Agent agent)
+    {
+        if (_target == null || agent != _target || !IsTargetStatusAllowed())
+        {
+            return;
+        }
+        UpdateTargetStatus();
+        _nextRefreshTime = MissionTime.SecondsFromNow(1f);
     }
 
     /// <summary>
