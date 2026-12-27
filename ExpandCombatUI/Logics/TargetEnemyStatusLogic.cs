@@ -249,9 +249,10 @@ public class TargetEnemyStatusLogic : MissionLogic
                 _hideAt = MissionTime.SecondsFromNow((float)DisplaySeconds);
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // 忽略异常，避免单次命中通知出错打断后续命中处理
+            // 记录异常，避免单次命中通知出错时没有任何线索
+            ModLog.Error("TargetEnemyStatusLogic.OnAgentHit", ex);
         }
     }
 
@@ -376,9 +377,10 @@ public class TargetEnemyStatusLogic : MissionLogic
             // 数据填完后再显示面板
             _viewModel.ShowTargetPanel = true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // 忽略异常，避免单次命中通知出错打断后续命中处理
+            // 记录异常，避免刷新目标状态出错时没有任何线索
+            ModLog.Error("TargetEnemyStatusLogic.UpdateTargetStatus", ex);
         }
     }
 }

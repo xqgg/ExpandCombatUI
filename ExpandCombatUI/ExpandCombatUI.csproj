@@ -138,6 +138,7 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="Logics\BattleInfoLogic.cs" />
+        <Compile Include="Logics\ModLog.cs" />
         <Compile Include="Logics\PlayerStatusLogic.cs" />
         <Compile Include="Logics\TargetEnemyStatusLogic.cs" />
         <Compile Include="Settings\MCMSettings.cs" />

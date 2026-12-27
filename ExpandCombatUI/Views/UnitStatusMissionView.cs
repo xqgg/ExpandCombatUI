@@ -98,9 +98,10 @@ public class UnitStatusMissionView : MissionView
             SnapshotHealthBarSettings();
             _initialized = true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // 忽略异常，避免界面初始化失败打断整场战斗
+            // 记录异常，避免界面初始化失败时没有任何线索
+            ModLog.Error("UnitStatusMissionView.CreateUI", ex);
         }
     }
 

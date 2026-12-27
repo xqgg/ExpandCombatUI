@@ -73,9 +73,10 @@ internal class PlayerStatusLogic : MissionLogic
                 _playerStatusVM.ShowPanel = false;
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // 忽略异常，避免单帧刷新出错打断玩家状态显示
+            // 记录异常，避免单帧刷新出错时没有任何线索
+            ModLog.Error("PlayerStatusLogic.OnMissionTick", ex);
         }
         base.OnMissionTick(dt);
     }

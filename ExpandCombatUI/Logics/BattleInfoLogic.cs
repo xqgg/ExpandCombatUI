@@ -127,9 +127,10 @@ public class BattleInfoLogic : MissionLogic
                 _needsRefresh = true;
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // 忽略异常，避免单帧统计出错打断顶部兵力刷新
+            // 记录异常，避免单帧统计出错时没有任何线索
+            ModLog.Error("BattleInfoLogic.OnMissionTick", ex);
         }
     }
 

@@ -338,8 +338,10 @@ internal class AgentStatusWidget : ListPanel
                 ScaledPositionYOffset = AgentVM.ScreenYPosition;
             }
         }
-        catch (OverflowException)
+        catch (Exception ex)
         {
+            // 记录异常，避免血条控件更新出错时没有任何线索
+            ModLog.Error("AgentStatusWidget.OnLateUpdate", ex);
         }
     }
 }
