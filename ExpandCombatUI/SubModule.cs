@@ -20,8 +20,8 @@ public class SubModule : MBSubModuleBase
         base.OnMissionBehaviorInitialize(mission);
         // MissionCombatType：Combat=0（普通战斗、竞技大赛等），ArenaCombat=1，NoCombat=2（无战斗场景）。
         // 注意：实测竞技大赛任务进来时 CombatType 是 Combat(0) 而不是 ArenaCombat(1)，枚举里的 ArenaCombat 在托管游戏代码中基本没被使用，
-        // 因此这里 <= 0 并没有排除竞技大赛，只跳过了无战斗场景。
-        if ((int)mission.CombatType <= 0)
+        // 因此这里只认 Combat：排除无战斗场景和游戏已不再使用的 ArenaCombat，但不会排除竞技大赛（顶部兵力在下方单独判断）。
+        if (mission.CombatType == Mission.MissionCombatType.Combat)
         {
             // 命中目标状态面板（事件驱动）
             mission.AddMissionBehavior(new TargetEnemyStatusLogic());

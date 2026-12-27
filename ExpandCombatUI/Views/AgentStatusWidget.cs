@@ -69,6 +69,31 @@ internal class AgentStatusWidget : ListPanel
     private float _lastAlpha = -1f;
 
     /// <summary>
+    /// 玩家所在队伍的血条主色（0xAARRGGBB）。
+    /// </summary>
+    private const uint PlayerTeamHealthColor = 0xFF31990F;
+
+    /// <summary>
+    /// 友方其他队伍的血条主色（0xAARRGGBB）。
+    /// </summary>
+    private const uint AllyHealthColor = 0xFF618AF6;
+
+    /// <summary>
+    /// 敌军血条主色（0xAARRGGBB）。
+    /// </summary>
+    private const uint EnemyHealthColor = 0xFF963628;
+
+    /// <summary>
+    /// 友方名字颜色（0xAARRGGBB）。
+    /// </summary>
+    private const uint AllyNameColor = 0xFF61ABE9;
+
+    /// <summary>
+    /// 敌军名字颜色（0xAARRGGBB）。
+    /// </summary>
+    private const uint EnemyNameColor = 0xFFCC4435;
+
+    /// <summary>
     /// 血量数字目标字高相对血条高度的比例（字高 ≈ 血条高度的 2/3）。
     /// </summary>
     private const float HealthFontHeightRatio = 2f / 3f;
@@ -174,11 +199,11 @@ internal class AgentStatusWidget : ListPanel
         uint healthColorValue = 0u;
         if (_agent.Team.IsPlayerAlly)
         {
-            healthColorValue = ((!_agent.Team.IsPlayerTeam) ? 4284582646u : 4281440527u);
+            healthColorValue = ((!_agent.Team.IsPlayerTeam) ? AllyHealthColor : PlayerTeamHealthColor);
         }
         else
         {
-            healthColorValue = 4288034344u;
+            healthColorValue = EnemyHealthColor;
         }
         Color healthColor = Color.FromUint(healthColorValue);
         // 自己/队友/敌军三种主色，再派生空血条底色（低饱和）
@@ -191,12 +216,12 @@ internal class AgentStatusWidget : ListPanel
         {
             if (!_agent.Team.IsPlayerTeam)
             {
-                nameColorValue = 4284591081u;
+                nameColorValue = AllyNameColor;
             }
         }
         else
         {
-            nameColorValue = 4291576885u;
+            nameColorValue = EnemyNameColor;
         }
         // 名字颜色：队友与敌军分别取色；自己不改默认
         if (nameColorValue != 0)

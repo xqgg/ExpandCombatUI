@@ -1,7 +1,6 @@
 using MCM.Abstractions.Base.Global;
 using System;
 using TaleWorlds.Core;
-using TaleWorlds.DotNet;
 using TaleWorlds.Engine;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.MountAndBlade;
@@ -74,20 +73,15 @@ public class UnitStatusMissionView : MissionView
     {
         try
         {
-            Camera camera = null;
-            if (MissionScreen == null || (NativeObject)(object)MissionScreen.CombatCamera == (NativeObject)null)
+            // 优先取本视图绑定的任务屏幕相机，取不到时回退到顶层屏幕的相机
+            Camera camera = MissionScreen?.CombatCamera;
+            if (camera == null)
             {
-                ScreenBase topScreen = ScreenManager.TopScreen;
-                MissionScreen missionScreen = (MissionScreen)(object)((topScreen is MissionScreen) ? topScreen : null);
-                if (missionScreen == null)
+                camera = (ScreenManager.TopScreen as MissionScreen)?.CombatCamera;
+                if (camera == null)
                 {
                     return;
                 }
-                camera = missionScreen.CombatCamera;
-            }
-            else
-            {
-                camera = MissionScreen.CombatCamera;
             }
             // 排序沿用 ViewOrderPriority
             _viewModel = new UnitStatusVM(camera);
