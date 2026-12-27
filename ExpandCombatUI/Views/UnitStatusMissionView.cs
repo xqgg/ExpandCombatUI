@@ -40,16 +40,18 @@ public class UnitStatusMissionView : MissionView
 
     /// <summary>
     /// 每帧调用：开关变化时重扫全场单位，然后驱动数据源刷新血条位置。
+    /// 游戏暂停时引擎传入的帧间隔为 0，整帧跳过，避免暂停期间仍响应 H 键切换而画面不动。
     /// </summary>
-    public override void OnMissionTick(float dt)
+    /// <param name="deltaTime">距上一帧经过的秒数，正常运行时大于 0，暂停时为 0。</param>
+    public override void OnMissionTick(float deltaTime)
     {
-        base.OnMissionTick(dt);
-        if (!_initialized)
+        base.OnMissionTick(deltaTime);
+        if (!_initialized || deltaTime <= 0f)
         {
             return;
         }
         Mission.TeamCollection teams = Mission.Current.Teams;
-        if (teams != null && teams.Count > 0 && ScreenManager.FocusedLayer != null)
+        if (teams != null && teams.Count > 0)
         {
             CheckHealthBarSettingsChanged();
             _viewModel.Tick();

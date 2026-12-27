@@ -110,7 +110,7 @@ public class PlayerStatusVM : ViewModel
     }
 
     /// <summary>
-    /// 构造函数：创建界面层，加载 PlayerStatusDisplay 预制体并挂到顶层屏幕，同时抢占键盘焦点。
+    /// 构造函数：创建界面层，加载 PlayerStatusDisplay 预制体并挂到顶层屏幕。
     /// </summary>
     public PlayerStatusVM()
     {
@@ -118,7 +118,5 @@ public class PlayerStatusVM : ViewModel
         GauntletLayer layer = new GauntletLayer("GauntletLayer", 1, true);
         layer.LoadMovie("PlayerStatusDisplay", this);
         ScreenManager.TopScreen.AddLayer(layer);
-        // 抢键盘焦点
-        ScreenManager.TrySetFocus(layer);
     }
 }

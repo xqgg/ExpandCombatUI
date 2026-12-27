@@ -81,7 +81,7 @@ public class UnitStatusVM : ViewModel
         // H 键开关总显示
         if (GlobalSettings<MCMSettings>.Instance.IsHotkeyToggleDisplay)
         {
-            if (ScreenManager.FocusedLayer.Input.IsKeyReleased(InputKey.H))
+            if (Input.IsKeyReleased(InputKey.H))
             {
                 _keyToggledHide = !_keyToggledHide;
             }
