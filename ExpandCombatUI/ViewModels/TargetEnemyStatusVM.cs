@@ -90,6 +90,7 @@ public class TargetEnemyStatusVM : ViewModel
     /// <summary>
     /// 血量的括号文本“（当前/上限）”，计算属性，没有单独的存储字段。
     /// </summary>
+    [DataSourceProperty]
     public string TargetHealthText => $" ({_targetHealth}/{_targetHealthMax})";
 
     /// <summary>
