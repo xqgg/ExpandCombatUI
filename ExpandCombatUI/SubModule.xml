@@ -10,9 +10,11 @@
         <DependedModule Id="Native" />
         <DependedModule Id="SandBoxCore" />
         <DependedModule Id="Sandbox" />
+        <DependedModule Id="NavalDLC" Optional="true" />
         <DependedModule Id="Bannerlord.MBOptionScreen" />
     </DependedModules>
     <DependedModuleMetadatas>
+        <DependedModuleMetadata id="NavalDLC" order="LoadBeforeThis" optional="true" />
         <DependedModuleMetadata id="Bannerlord.MBOptionScreen" order="LoadBeforeThis" />
     </DependedModuleMetadatas>
 
