@@ -78,10 +78,10 @@ public class UnitStatusVM : ViewModel
     /// </summary>
     public void Tick()
     {
-        // H 键（InputKey 35）开关总显示
+        // H 键开关总显示
         if (GlobalSettings<MCMSettings>.Instance.IsHotkeyToggleDisplay)
         {
-            if (ScreenManager.FocusedLayer.Input.IsKeyReleased((InputKey)35))
+            if (ScreenManager.FocusedLayer.Input.IsKeyReleased(InputKey.H))
             {
                 _keyToggledHide = !_keyToggledHide;
             }

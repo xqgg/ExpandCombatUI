@@ -223,6 +223,7 @@ public class AgentStatusVM : ViewModel
             {
                 _maxHealth = value;
                 OnPropertyChanged("MaxHealth");
+                OnPropertyChanged("HealthText");
             }
         }
     }

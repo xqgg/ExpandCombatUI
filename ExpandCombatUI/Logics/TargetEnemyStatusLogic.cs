@@ -288,8 +288,9 @@ public class TargetEnemyStatusLogic : MissionLogic
 
     /// <summary>
     /// 取一件装备的修饰符前缀文本（如“生锈的”）；无装备或无修饰符返回本地化的“无”。
-    /// 直接取修饰符名称模板并把 {ITEMNAME} 变量置空，只剩前缀部分，不依赖物品名匹配。
-    /// 修饰符名称是游戏自带的本地化文本，会随游戏语言变化。
+    /// 修饰符名称是“前缀 + {ITEMNAME}”模板，且游戏会往共享模板里写入物品名；
+    /// 这里用临时 TextObject 求值：不设置 ITEMNAME，该占位符解析为空，只剩前缀部分，
+    /// 既不依赖物品名匹配，也不改动共享模板。修饰符名称是游戏自带的本地化文本，会随游戏语言变化。
     /// </summary>
     private string GetArmorPrefix(EquipmentElement element)
     {
@@ -297,10 +298,7 @@ public class TargetEnemyStatusLogic : MissionLogic
         {
             return _armorLabels[ArmorPrefixNoneKey];
         }
-        TextObject modifierName = element.ItemModifier.Name;
-        // 修饰符名称是共享模板，先清掉物品名变量再读；游戏每次使用前都会重新设置 ITEMNAME
-        modifierName.SetTextVariable("ITEMNAME", string.Empty);
-        string prefix = modifierName.ToString().Trim();
+        string prefix = new TextObject(element.ItemModifier.Name.Value).ToString().Trim();
         return prefix.Length > 0 ? prefix : _armorLabels[ArmorPrefixNoneKey];
     }
 

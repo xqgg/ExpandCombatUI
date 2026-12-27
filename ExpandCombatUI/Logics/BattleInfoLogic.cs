@@ -38,7 +38,7 @@ public class BattleInfoLogic : MissionLogic
     private BattleInfoDisplayVM _battleInfoDisplayVM;
 
     /// <summary>
-    /// 攻击方已离场单位的分桶表，键为 AgentState（2 溃逃、3 昏迷、4 阵亡），用集合去重计数。
+    /// 攻击方已离场单位的分桶表，键为 AgentState（Routed 溃逃、Unconscious 昏迷、Killed 阵亡），用集合去重计数。
     /// </summary>
     private Dictionary<AgentState, List<Agent>> _attackerOutcomeAgents = new Dictionary<AgentState, List<Agent>>();
 
@@ -48,9 +48,9 @@ public class BattleInfoLogic : MissionLogic
     private Dictionary<AgentState, List<Agent>> _defenderOutcomeAgents = new Dictionary<AgentState, List<Agent>>();
 
     /// <summary>
-    /// 上次统计时的 Agent 总数，用于只在数量变化时重新统计。
+    /// 是否需要重新统计：由单位状态变化/增援进场等事件置位，下一帧统一重算一次。
     /// </summary>
-    private int _lastAgentCount = 0;
+    private bool _needsRefresh = true;
 
     /// <summary>
     /// 战斗开始后调用：创建兵力显示 VM，并初始化两张分桶表中的各个状态集合。
@@ -59,16 +59,49 @@ public class BattleInfoLogic : MissionLogic
     {
         _battleInfoDisplayVM = new BattleInfoDisplayVM();
         // 2=溃逃 3=昏迷 4=阵亡，按状态分桶用于去重计数
-        _attackerOutcomeAgents[(AgentState)2] = new List<Agent>();
-        _attackerOutcomeAgents[(AgentState)3] = new List<Agent>();
-        _attackerOutcomeAgents[(AgentState)4] = new List<Agent>();
-        _defenderOutcomeAgents[(AgentState)2] = new List<Agent>();
-        _defenderOutcomeAgents[(AgentState)3] = new List<Agent>();
-        _defenderOutcomeAgents[(AgentState)4] = new List<Agent>();
+        _attackerOutcomeAgents[AgentState.Routed] = new List<Agent>();
+        _attackerOutcomeAgents[AgentState.Unconscious] = new List<Agent>();
+        _attackerOutcomeAgents[AgentState.Killed] = new List<Agent>();
+        _defenderOutcomeAgents[AgentState.Routed] = new List<Agent>();
+        _defenderOutcomeAgents[AgentState.Unconscious] = new List<Agent>();
+        _defenderOutcomeAgents[AgentState.Killed] = new List<Agent>();
     }
 
     /// <summary>
-    /// 每帧调用：开启显示且场上 Agent 数量变化时重新统计兵力并刷新文本；关闭显示时清空文本。
+    /// 增援进场：标记下一次 tick 重新统计。
+    /// </summary>
+    public override void OnAgentBuild(Agent agent, Banner banner)
+    {
+        _needsRefresh = true;
+    }
+
+    /// <summary>
+    /// 单位开始溃逃：标记下一次 tick 重新统计。
+    /// </summary>
+    public override void OnAgentFleeing(Agent affectedAgent)
+    {
+        _needsRefresh = true;
+    }
+
+    /// <summary>
+    /// 单位恐慌：标记下一次 tick 重新统计。
+    /// </summary>
+    public override void OnAgentPanicked(Agent affectedAgent)
+    {
+        _needsRefresh = true;
+    }
+
+    /// <summary>
+    /// 单位阵亡/昏迷/离场：标记下一次 tick 重新统计。
+    /// </summary>
+    public override void OnAgentRemoved(Agent affectedAgent, Agent affectorAgent, AgentState agentState, KillingBlow blow)
+    {
+        _needsRefresh = true;
+    }
+
+    /// <summary>
+    /// 每帧调用：开启显示且有待刷新标记时重新统计兵力并刷新文本；关闭显示时清空文本。
+    /// 统计由事件置位的标记驱动，常态下每帧只做一次布尔判断，不遍历单位。
     /// </summary>
     public override void OnMissionTick(float dt)
     {
@@ -76,23 +109,22 @@ public class BattleInfoLogic : MissionLogic
         {
             if (GlobalSettings<MCMSettings>.Instance.IsDisplayBattleInfo)
             {
-                // 数量变化才重算，避免每帧遍历所有单位
-                if (Mission.Current.Agents.Count != _lastAgentCount)
+                if (_needsRefresh)
                 {
                     string attackerInfo;
                     string defenderInfo;
                     GetTroopBattleInfo(out attackerInfo, out defenderInfo);
                     _battleInfoDisplayVM.AttackerValue = attackerInfo;
                     _battleInfoDisplayVM.DefenderValue = defenderInfo;
-                    _lastAgentCount = Mission.Current.Agents.Count;
+                    _needsRefresh = false;
                 }
             }
             else
             {
-                // 关闭显示时清空文本，并重置计数缓存，保证重新开启后第一帧就会刷新
+                // 关闭显示时清空文本，并重置刷新标记，保证重新开启后第一帧就会刷新
                 _battleInfoDisplayVM.AttackerValue = "";
                 _battleInfoDisplayVM.DefenderValue = "";
-                _lastAgentCount = -1;
+                _needsRefresh = true;
             }
         }
         catch (Exception)
@@ -118,10 +150,10 @@ public class BattleInfoLogic : MissionLogic
             }
             Dictionary<AgentState, List<Agent>> outcomeAgents = (agent.Team.IsAttacker ? _attackerOutcomeAgents : _defenderOutcomeAgents);
             AgentState state = agent.State;
-            switch ((int)state)
+            switch (state)
             {
-                // 1=Active 在场：直接累加
-                case 1:
+                // Active 在场：直接累加
+                case AgentState.Active:
                     if (agent.Team.IsAttacker)
                     {
                         attackerActiveCount++;
@@ -131,23 +163,20 @@ public class BattleInfoLogic : MissionLogic
                         defenderActiveCount++;
                     }
                     break;
-                // 4/3/2 各自放进桶里并去重
-                case 4:
-                    if (!outcomeAgents[(AgentState)4].Contains(agent))
+                // Routed / Unconscious / Killed 各自放进桶里并去重：先从另外两个结果桶移除，保证同一单位只按最新结果计一次
+                case AgentState.Killed:
+                case AgentState.Unconscious:
+                case AgentState.Routed:
+                    foreach (KeyValuePair<AgentState, List<Agent>> bucket in outcomeAgents)
                     {
-                        outcomeAgents[(AgentState)4].Add(agent);
+                        if (bucket.Key != state)
+                        {
+                            bucket.Value.Remove(agent);
+                        }
                     }
-                    break;
-                case 3:
-                    if (!outcomeAgents[(AgentState)3].Contains(agent))
+                    if (!outcomeAgents[state].Contains(agent))
                     {
-                        outcomeAgents[(AgentState)3].Add(agent);
-                    }
-                    break;
-                case 2:
-                    if (!outcomeAgents[(AgentState)2].Contains(agent))
-                    {
-                        outcomeAgents[(AgentState)2].Add(agent);
+                        outcomeAgents[state].Add(agent);
                     }
                     break;
             }
@@ -162,14 +191,14 @@ public class BattleInfoLogic : MissionLogic
         // 使靠近中线 VS 的两侧都是“在场”，向外依次镜像对称
         attackerInfo = string.Join("  ",
             $"{activeLabel}:{attackerActiveCount}",
-            $"{killedLabel}:{_attackerOutcomeAgents[(AgentState)4].Count}",
-            $"{unconsciousLabel}:{_attackerOutcomeAgents[(AgentState)3].Count}",
-            $"{fledLabel}:{_attackerOutcomeAgents[(AgentState)2].Count}");
+            $"{killedLabel}:{_attackerOutcomeAgents[AgentState.Killed].Count}",
+            $"{unconsciousLabel}:{_attackerOutcomeAgents[AgentState.Unconscious].Count}",
+            $"{fledLabel}:{_attackerOutcomeAgents[AgentState.Routed].Count}");
 
         defenderInfo = string.Join("  ",
-            $"{fledLabel}:{_defenderOutcomeAgents[(AgentState)2].Count}",
-            $"{unconsciousLabel}:{_defenderOutcomeAgents[(AgentState)3].Count}",
-            $"{killedLabel}:{_defenderOutcomeAgents[(AgentState)4].Count}",
+            $"{fledLabel}:{_defenderOutcomeAgents[AgentState.Routed].Count}",
+            $"{unconsciousLabel}:{_defenderOutcomeAgents[AgentState.Unconscious].Count}",
+            $"{killedLabel}:{_defenderOutcomeAgents[AgentState.Killed].Count}",
             $"{activeLabel}:{defenderActiveCount}");
     }
 }
