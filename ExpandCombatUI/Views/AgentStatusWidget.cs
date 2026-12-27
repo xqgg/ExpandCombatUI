@@ -285,7 +285,7 @@ internal class AgentStatusWidget : ListPanel
                     namePixelHeight *= 1f + scaleStrength * (distanceFactor - 1f);
                 }
                 float nameFontHeight = namePixelHeight / uiScale;
-                int nameFontSize = Math.Max(1, Math.Min(50, (int)Math.Round(nameFontHeight)));
+                int nameFontSize = Math.Max(1, (int)Math.Round(nameFontHeight));
                 if (_lastNameFontSize < 0 || (nameFontSize != _lastNameFontSize && Math.Abs(nameFontHeight - _lastNameFontSize) > NameFontSizeHysteresis))
                 {
                     _lastNameFontSize = nameFontSize;
