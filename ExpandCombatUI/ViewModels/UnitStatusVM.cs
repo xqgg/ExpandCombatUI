@@ -11,7 +11,7 @@ using TaleWorlds.ScreenSystem;
 namespace ExpandCombatUI;
 
 /// <summary>
-/// 单位血条列表的数据源 VM：维护 Agent 到 AgentStatusVM 的映射，并周期性地把每个单位投影为屏幕坐标。
+/// 单位血条列表的数据源 VM：维护 Agent 到 AgentStatusVM 的映射，并每帧把每个单位投影为屏幕坐标。
 /// </summary>
 public class UnitStatusVM : ViewModel
 {
@@ -91,7 +91,7 @@ public class UnitStatusVM : ViewModel
             // 关闭热键选项时解除 H 键隐藏，避免血条被锁死在隐藏状态
             _keyToggledHide = false;
         }
-        // 每帧刷新一次位置与可见性（不再做 20ms 节流，避免与渲染帧率不同步导致拖影）
+        // 每帧刷新一次位置与可见性，与渲染帧率同步，避免拖影
         RefreshAgentStatus();
     }
 

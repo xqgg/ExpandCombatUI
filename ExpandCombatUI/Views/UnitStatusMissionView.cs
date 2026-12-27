@@ -228,7 +228,7 @@ public class UnitStatusMissionView : MissionView
         base.OnAgentRemoved(affectedAgent, affectorAgent, agentState, blow);
         if (_initialized)
         {
-            // 单位离场只登记待删，真正删除在下一次 20ms 刷新里做
+            // 单位离场只登记待删，真正删除在下一次每帧刷新里做
             _viewModel.OnAgentRemoved(affectedAgent);
         }
     }

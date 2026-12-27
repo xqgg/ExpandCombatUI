@@ -309,7 +309,7 @@ public class AgentStatusVM : ViewModel
     }
 
     /// <summary>
-    /// 血条在屏幕上的 X 坐标，每 20 毫秒由 UnitStatusVM 写入，供自定义控件定位。
+    /// 血条在屏幕上的 X 坐标，每帧由 UnitStatusVM 写入，供自定义控件定位。
     /// </summary>
     public float ScreenXPosition { get; set; }
 

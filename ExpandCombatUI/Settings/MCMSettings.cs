@@ -17,7 +17,7 @@ public class MCMSettings : AttributeGlobalSettings<MCMSettings>
     public override string Id => "ExpandCombatUI";
 
     /// <summary>
-    /// MCM 设置菜单中显示的名称：本地化后的模组名加上版本号前三位。
+    /// MCM 设置菜单中显示的名称：本地化后的模组名加上完整版本号（四段，如 1.5.7.0）。
     /// </summary>
     public override string DisplayName
     {

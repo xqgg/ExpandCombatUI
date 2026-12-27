@@ -231,7 +231,7 @@ internal class AgentStatusWidget : ListPanel
     }
 
     /// <summary>
-    /// 每帧调用：根据 VM 的距离缩放血条尺寸，30 米外隐藏名字、盾条和坐骑条，
+    /// 每帧调用：根据 VM 的距离缩放血条尺寸，30 米外隐藏血量数字、盾条和坐骑条，
     /// 并把控件偏移设为 VM 提供的屏幕坐标（有名字时以名字宽度居中）。
     /// </summary>
     protected override void OnLateUpdate(float dt)
@@ -335,7 +335,7 @@ internal class AgentStatusWidget : ListPanel
                     _nameText.ScaledSuggestedHeight = Math.Max(1f, nameFontSize * NameHeightPerFontSize);
                 }
             }
-            // 30 米外只留血条，隐藏名字/盾条/马条
+            // 30 米外隐藏血量数字、盾条、坐骑条（名字保留）
             if (AgentVM.Distance > 30f)
             {
                 _shieldBar.Hide();
@@ -357,7 +357,7 @@ internal class AgentStatusWidget : ListPanel
             // 有名字时以名字宽度居中，否则以血条宽度居中；贴上屏幕坐标
             if (AgentVM.HasTargetName)
             {
-                // 固定字号后名字框宽度固定，仅用于把名字控件中心对准屏幕坐标
+                // 名字框宽度固定取 1000，与字号无关，仅用于把名字控件中心对准屏幕坐标
                 float nameWidth = 1000f;
                 if (Math.Abs(nameWidth - _lastNameWidth) > 0.5f)
                 {

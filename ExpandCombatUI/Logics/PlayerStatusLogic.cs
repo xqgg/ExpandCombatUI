@@ -4,7 +4,7 @@ using TaleWorlds.MountAndBlade;
 namespace ExpandCombatUI;
 
 /// <summary>
-/// 玩家状态逻辑：每帧读取玩家单位的血量、坐骑和盾牌数据，写入右下角状态面板。
+/// 玩家状态逻辑：每帧检查玩家状态，每 0.5 秒刷新一次玩家单位的血量、坐骑和盾牌数据，写入右下角状态面板。
 /// </summary>
 internal class PlayerStatusLogic : MissionLogic
 {
