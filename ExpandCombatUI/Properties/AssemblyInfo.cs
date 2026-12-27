@@ -10,5 +10,5 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTrademark("")]
 [assembly: ComVisible(false)]
 [assembly: Guid("7660d36a-38d4-46ce-ab0a-ab4e16d5d12d")]
-[assembly: AssemblyFileVersion("1.5.7.1")]
-[assembly: AssemblyVersion("1.5.7.1")]
+[assembly: AssemblyFileVersion("1.5.7.2")]
+[assembly: AssemblyVersion("1.5.7.2")]

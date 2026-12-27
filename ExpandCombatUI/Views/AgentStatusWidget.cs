@@ -1,4 +1,5 @@
 using System;
+using MCM.Abstractions.Base.Global;
 using TaleWorlds.GauntletUI;
 using TaleWorlds.GauntletUI.BaseTypes;
 using TaleWorlds.GauntletUI.ExtraWidgets;
@@ -68,10 +69,25 @@ internal class AgentStatusWidget : ListPanel
     private const float HealthFontHeightRatio = 2f / 3f;
 
     /// <summary>
-    /// 英雄名字固定在屏幕上的目标字高（像素，按 UI 缩放折算一次，不随距离变化）。
-    /// 名字字号只能取整数，随距离缩放会按整像素跳变；固定字号既平滑又保证远处可读。
+    /// 英雄名字缩放基准距离（米）：缩放开启时，该距离处字高等于基础字号；近处放大、远处缩小。
     /// </summary>
-    private const float HeroNameFontPixelHeight = 18f;
+    private const float HeroNameScaleReferenceDistance = 6f;
+
+    /// <summary>
+    /// 英雄名字缩放系数下限/上限：远处最小缩到 0.25 倍，近处最多放大到 3 倍。
+    /// </summary>
+    private const float HeroNameScaleMinFactor = 0.25f;
+    private const float HeroNameScaleMaxFactor = 3f;
+
+    /// <summary>
+    /// 英雄名字字号滞回阈值（UI 单位）：与血量数字相同，避免整数名字字号在边界处来回跳。
+    /// </summary>
+    private const float NameFontSizeHysteresis = 1.0f;
+
+    /// <summary>
+    /// 名字控件高度相对字号的倍数，让大字不被裁切、名字底边仍贴着目标头顶屏幕坐标。
+    /// </summary>
+    private const float NameHeightPerFontSize = 1.4f;
 
     /// <summary>
     /// 血量数字字号滞回阈值：目标字号与当前字号相差超过该值才切换。
@@ -92,10 +108,17 @@ internal class AgentStatusWidget : ListPanel
     private float _smoothedDistance = -1f;
 
     /// <summary>
-    /// 字号为整数，缓存上次写入值避免每帧触发文字重排；英雄名字字号只按 UI 缩放算一次并缓存。
+    /// 字号为整数，缓存上次写入值避免每帧触发文字重排。
     /// </summary>
     private int _lastHealthFontSize = -1;
     private int _lastNameFontSize = -1;
+
+    /// <summary>
+    /// 上一次读取到的英雄名字相关 MCM 设置：设置变化时强制重新应用字号，保证滑块改 1px 也即时生效。
+    /// </summary>
+    private int _lastNameBaseSize = -1;
+    private bool _lastNameScalingEnabled;
+    private int _lastNameScaleStrength = -1;
 
     /// <summary>
     /// 由 XML 模板传入的血条 VM；赋值时同步取出它对应的战斗单位。
@@ -113,6 +136,7 @@ internal class AgentStatusWidget : ListPanel
             {
                 _smoothedDistance = -1f;
                 _lastHealthFontSize = -1;
+                _lastNameFontSize = -1;
             }
             _agentVM = value;
             _agent = value.Agent;
@@ -240,12 +264,34 @@ internal class AgentStatusWidget : ListPanel
                     _lastHealthFontSize = healthFontSize;
                     _healthText.Brush.FontSize = healthFontSize;
                 }
-                // 英雄名字：固定字号，只按 UI 缩放折算一次，不随距离变化
-                if (_lastNameFontSize < 0)
+                // 英雄名字：按 MCM 设置计算目标字高（屏幕像素，再按 UI 缩放折算为字号）
+                MCMSettings settings = GlobalSettings<MCMSettings>.Instance;
+                if (settings.HeroNameBaseFontSize != _lastNameBaseSize
+                    || settings.IsHeroNameScaleWithDistance != _lastNameScalingEnabled
+                    || settings.HeroNameScaleStrength != _lastNameScaleStrength)
                 {
-                    int nameFontSize = Math.Max(1, (int)Math.Round(HeroNameFontPixelHeight / uiScale));
+                    // 设置变化时强制重新应用，保证基础字号改 1px 也能即时生效
+                    _lastNameBaseSize = settings.HeroNameBaseFontSize;
+                    _lastNameScalingEnabled = settings.IsHeroNameScaleWithDistance;
+                    _lastNameScaleStrength = settings.HeroNameScaleStrength;
+                    _lastNameFontSize = -1;
+                }
+                float namePixelHeight = settings.HeroNameBaseFontSize;
+                if (settings.IsHeroNameScaleWithDistance && settings.HeroNameScaleStrength > 0)
+                {
+                    // 距基准距离越近字越大、越远越小，再按缩放强度与基础字号插值；系数有上下限，避免极端字号
+                    float distanceFactor = Math.Max(HeroNameScaleMinFactor, Math.Min(HeroNameScaleMaxFactor, HeroNameScaleReferenceDistance / safeDistance));
+                    float scaleStrength = settings.HeroNameScaleStrength / 100f;
+                    namePixelHeight *= 1f + scaleStrength * (distanceFactor - 1f);
+                }
+                float nameFontHeight = namePixelHeight / uiScale;
+                int nameFontSize = Math.Max(1, Math.Min(50, (int)Math.Round(nameFontHeight)));
+                if (_lastNameFontSize < 0 || (nameFontSize != _lastNameFontSize && Math.Abs(nameFontHeight - _lastNameFontSize) > NameFontSizeHysteresis))
+                {
                     _lastNameFontSize = nameFontSize;
                     _nameText.Brush.FontSize = nameFontSize;
+                    // 字号变大时名字框同步加高，避免大字被裁切，同时保持名字底边贴着屏幕坐标
+                    _nameText.ScaledSuggestedHeight = Math.Max(1f, nameFontSize * NameHeightPerFontSize);
                 }
             }
             // 30 米外只留血条，隐藏名字/盾条/马条
