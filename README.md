@@ -34,8 +34,7 @@ configurable unit health bars, target inspection, player status and a clean top 
 
 - 使用 Visual Studio 打开 `ExpandCombatUI\ExpandCombatUI.slnx`；
 - 目标框架为 .NET Framework 4.7.2，平台为 `x64`；
-- 工程中的游戏程序集引用为本地绝对路径，构建前请按自己的游戏安装位置调整
-  `ExpandCombatUI\ExpandCombatUI.csproj` 中的 `HintPath`；
+- 工程中的游戏程序集引用统一走 `$(BannerlordGameRoot)` 属性，默认指向本机游戏目录；换机器或游戏装在别处时，用 `dotnet build -p:BannerlordGameRoot=...` 或在发布脚本上传 `-GameRoot` 覆盖，无需改 csproj；
 - 产物位于 `ExpandCombatUI\bin\x64\Debug\`（或 `Release\`）。
 
 ## 仓库结构
@@ -89,8 +88,7 @@ Every panel can be toggled in MCM; the mod can be added or removed at any time a
 
 - Open `ExpandCombatUI\ExpandCombatUI.slnx` in Visual Studio;
 - Target framework: .NET Framework 4.7.2, platform: `x64`;
-- Game assembly references in the project use local absolute paths; adjust the `HintPath` entries in
-  `ExpandCombatUI\ExpandCombatUI.csproj` to match your game installation before building;
+- Game assembly references use the `$(BannerlordGameRoot)` MSBuild property (defaulting to the local game path); on another machine pass `-p:BannerlordGameRoot=...` to `dotnet build` or `-GameRoot` to the publish script — no need to edit the csproj;
 - Output goes to `ExpandCombatUI\bin\x64\Debug\` (or `Release\`).
 
 ## Repository Layout
